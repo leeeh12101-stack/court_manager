@@ -159,6 +159,14 @@ service cloud.firestore {
       allow delete: if closedPrimary(resource.data.clubId);
     }
 
+    // 접속 방식 기록(1107-26): 본인만 쓰고 개발자만 읽음
+    match /access/{u} {
+      allow read: if isDev();
+      allow create, update: if authed() && me() == u && request.resource.data.keys().hasOnly(['uid', 'name', 'last', 'ua', 'at', 'playAt', 'webAt', 'iosAt', 'pcAt'])
+        && request.resource.data.uid == u && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 120 && request.resource.data.last in ['play', 'web', 'ios', 'pc'];
+    }
+
     match /feedback/{f} {
       allow create: if authed() && request.resource.data.uid == me() && request.resource.data.text is string && request.resource.data.text.size() <= 2000 && request.resource.data.status == 'new';
       allow read: if authed() && (resource.data.uid == me() || isDev());
