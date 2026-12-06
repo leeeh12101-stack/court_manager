@@ -26,14 +26,14 @@ const askText=(m,v="")=>new Promise(r=>{const pi=$("#popin");$("#popmsg").textCo
 // 사파리·아이폰(모든 iOS 브라우저는 WebKit): IndexedDB가 응답 없이 멈추는 일이 있어 로그인 저장은 localStorage만(1026-2)
 const SAFARI=(()=>{const u=navigator.userAgent;return /iP(hone|ad|od)/.test(u)||(/Safari/.test(u)&&!/Chrome|Chromium|Android|Edg/.test(u))||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)})();
 // 로딩 단계 기록(1026-2): 8초 넘으면 단계·다시 시도 표시, 15초 넘으면 기록을 남겼다가 다음에 정상으로 열릴 때 받은 의견(type slow)으로 보냄
-const LD={t0:Date.now(),st:"앱을 여는 중",on:1,log:[],rd:[],re:"",pre:Math.round((typeof performance!=="undefined"?performance.now():0)/100)/10},ld=s=>{LD.st=s;LD.on=1;LD.log.push([s,Math.round((Date.now()-LD.t0)/100)/10])};
+const LD={t0:Date.now(),st:"앱을 여는 중",on:1,log:[],rd:[],re:"",hid:0,hAt:0,to:"",pre:Math.round((typeof performance!=="undefined"?performance.now():0)/100)/10},ld=s=>{LD.st=s;LD.on=1;LD.log.push([s,Math.round((Date.now()-LD.t0)/100)/10])};
 // 플레이 스토어 테스트 안내 띠(1027-1): 안드로이드 브라우저로 연 사람에게만, 다음 프로덕션 신청 승인 때까지(TESTB=0으로 끄기)
 const TESTB=1,TWA=(()=>{try{if(String(document.referrer).startsWith("android-app://io.github.leeeh12101_stack.courtmanager")||new URLSearchParams(location.search).get("src")==="play")sessionStorage.setItem("cm_twa","1");return sessionStorage.getItem("cm_twa")==="1"}catch(e){return false}})(),
  tsbOn=()=>TESTB&&!TWA&&/Android/i.test(navigator.userAgent)&&["login","mode","clubs","clubHome","personal"].includes(S.screen)&&!S.pv&&!S.pvU&&(()=>{try{return Date.now()>(+localStorage.getItem("cm_tsb")||0)}catch(e){return true}})(),
  tpOn=()=>TESTB&&TWA&&!S.tpSeen&&S.user&&["mode","clubs","clubHome","personal"].includes(S.screen)&&!S.pv&&!S.pvU&&(()=>{try{return Date.now()>(+localStorage.getItem("cm_tp")||0)}catch(e){return true}})(),
  tpSheet=()=>`<div class="sh" data-a="tpClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">테스트에 참여해 주셔서 고마워요</h3><button class="link" data-a="tpClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">지금은 비공개 테스트 기간이에요. 아직 안 써 본 기능이 있다면 한 번씩 눌러 봐 주세요.</div><div class="list">${[["오늘 탭","참석 체크 · 대진표 보기"],["경기 탭","결과 입력 · 기록 보기"],["통계 · 순위","전적과 배지 확인"],["주차권 · 공지","신청하고 확인하기"]].map(([a,b])=>`<div class="li"><span class="nm">${a}</span><span class="sub">${b}</span></div>`).join("")}</div><div class="sub" style="margin:12px 2px">불편하거나 바라는 점이 있으면 <b>의견 보내기</b>로 알려 주세요. 개발자가 확인해서 업데이트에 반영하고, 반영하면 답변으로 알려 드려요.</div><div class="bar"><button data-a="tpFb">의견 보내기</button></div></div></div>`,
  tsbSheet=()=>`<div class="sh" data-a="tsbClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">플레이 스토어 앱으로 옮기기</h3><button class="link" data-a="tsbClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">클럽과 기록은 그대로예요. 앱에서 같은 구글 계정으로 로그인하면 돼요.</div><div class="list">${[["테스터 그룹 가입","플레이 스토어와 같은 구글 계정으로","https://groups.google.com/g/court-manager","가입"],["테스트 참여","\u2018테스터 되기\u2019를 눌러 주세요","https://play.google.com/apps/testing/io.github.leeeh12101_stack.courtmanager","참여"],["앱 설치","설치한 뒤 앱 아이콘으로 열어 주세요<br>홈 화면의 예전 바로가기는 지워 주세요","https://play.google.com/store/apps/details?id=io.github.leeeh12101_stack.courtmanager","설치"]].map(([t,s,u,b],i)=>`<div class="li noar tsr"><span class="tsn">${i+1}</span><span class="nm"><b>${t}</b><small>${s}</small></span><a class="tsl" href="${u}" target="_blank" rel="noopener">${b}</a></div>`).join("")}</div><div class="sub center" style="margin-top:10px;font-size:12px">이미 테스터라면 3번만 하면 돼요</div><span class="lnk" data-a="tsbApp" style="display:block;text-align:center;margin-top:12px;font-size:13px">이미 플레이 스토어 앱으로 쓰고 있어요</span></div></div>`;
-const APPV="v0.1",BUILD="1107-24",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
+const APPV="v0.1",BUILD="1107-25",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
 let toastT=null;function toast(m,lb,fn){const t=$("#toast");t.innerHTML="";const sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);if(lb){const b=document.createElement("button");b.textContent=lb;b.onclick=()=>{t.style.display="none";fn&&fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",lb?6000:2600)}
 const isDev=()=>!!(CFG.devEmail&&S.user&&S.user.email===CFG.devEmail);
 const NPP={psa:"psb",sa:"sb",qa:"qb"},NPS=["psb","sb","qb"];let npT=null;
@@ -57,7 +57,7 @@ const wtrack=p=>{PW++;const d=()=>{PW--};p.then(d,d);return p};
 const mkTs=ms=>Timestamp.fromMillis(ms);
 const RDR=makeReader({pid:PID,enabled:REST_ON,fetch:(...a)=>fetch(...a),getToken:()=>auth&&auth.currentUser?auth.currentUser.getIdToken():Promise.reject(new Error("not-signed-in")),mkTs,
  sdkQuery:(coll,fl)=>getDocs(query(collection(db,coll),...fl.map(([f,o,v])=>where(f,o,v)))),sdkGet:(coll,id)=>getDoc(doc(db,coll,id)),busy:()=>PW>0,
- rec:(l,ms,v)=>{LD.rd.push([l,ms,v]);if(LD.rd.length>16)LD.rd.shift()},onFail:(l,e)=>{LD.re=String((e&&(e.code||e.message))||e).slice(0,60);console.warn("REST 읽기 실패",l,e)}});
+ rec:(l,ms,v)=>{LD.rd.push([l,ms,v]);if(LD.rd.length>16)LD.rd.shift()},onTimeout:l=>{LD.to=l},onFail:(l,e)=>{LD.re=String((e&&(e.code||e.message))||e).slice(0,60);console.warn("REST 읽기 실패",l,e)}});
 const fq=RDR.fq,fd=RDR.fd,fdm=RDR.fdm;
 // 로그인 직후 내 클럽 목록을 내 정보와 동시에 받아 둠(30초 안에 쓰면 그대로, 아니면 새로)
 const MSF=()=>["clubMembers",[["uid","==",S.user.uid],["status","==","active"]]];
@@ -91,14 +91,27 @@ onAuthStateChanged(auth,async u=>{ld("내 정보 받는 중");
   const m=localStorage.getItem("cm_mode"); if(m==="club")return openClubs(); if(m==="personal")return A.modePersonal(); go("mode");
 });
 
+// 1107-25: 브라우저 요약(받은 의견 화면용) — 예: "삼성 인터넷 27 · Android 14 · SM-S918N"
+const uaSum=u=>{u=String(u||"");if(!u)return"";const m=(r,i=1)=>(u.match(r)||[])[i]||"",
+ os=/iPhone|iPad|iPod/.test(u)?"iOS "+m(/OS (\d+)[_.](\d+)/)+"."+m(/OS (\d+)[_.](\d+)/,2):/Android/.test(u)?"Android "+m(/Android ([\d.]+)/):/Windows/.test(u)?"Windows":/Mac OS X/.test(u)?"Mac":"",
+ md=m(/Android [\d.]+; ([^;)]+?)(?: Build\/[^;)]*)?[;)]/),
+ br=/KAKAOTALK/i.test(u)?"카카오톡 인앱":/NAVER\(inapp/.test(u)?"네이버 인앱":/SamsungBrowser\//.test(u)?"삼성 인터넷 "+m(/SamsungBrowser\/(\d+)/):/FxiOS|Firefox\//.test(u)?"파이어폭스":/CriOS/.test(u)?"크롬(iOS)":/EdgA?\//.test(u)?"엣지":/; wv\)/.test(u)?"웹뷰":/Chrome\//.test(u)?"크롬 "+m(/Chrome\/(\d+)/):/Safari/.test(u)?"사파리":"기타";
+ return [br,os,md&&md!=="K"?md:""].filter(Boolean).join(" · ")};
 function pvEnd(){if(S.pv&&S.cur){S.cur.role=S.cur.realRole||S.cur.role;delete S.cur.realRole}S.pv=null}
 function slowSend(){let x=null;try{x=JSON.parse(localStorage.getItem("cm_slow")||"null");localStorage.removeItem("cm_slow")}catch(e){}if(!x||!S.user||S.pv)return;
- setDoc(doc(collection(db,"feedback")),{uid:S.user.uid,name:(S.profile&&S.profile.name)||"",email:S.user.email||"",type:"slow",text:`로딩 ${x.total}초 · 멈춘 단계: ${x.stage}${x.net?` · ${x.net}`:""}${x.pre!=null?` · 시작전 ${x.pre}초`:""}${x.re?` · rest오류 ${x.re}`:""}\n${x.rd&&x.rd.length?"읽기 "+x.rd.map(([l,ms,v])=>`${l} ${ms}ms ${v}`).join(" / ")+"\n":""}${(x.log||[]).map(([s,t])=>`${t}초 ${s}`).join("\n")}`.slice(0,2000),screen:"loading",club:"",ver:APPV+"·"+(x.ver||""),ua:String(x.ua||"").slice(0,200),status:"new",reply:"",at:serverTimestamp()}).catch(()=>{})}
-setInterval(()=>{const sp=LD.on&&[...document.querySelectorAll("#app .spin")].some(x=>!x.closest(".sh")),now=Date.now();let el=document.getElementById("ldst");
- if(!sp){if(LD.s0&&LD.rep){LD.rep.total=Math.round((now-LD.s0)/1000);try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}LD.s0=0;LD.rep=null;LD.on=0;if(el)el.style.display="none";return}
+ setDoc(doc(collection(db,"feedback")),{uid:S.user.uid,name:(S.profile&&S.profile.name)||"",email:S.user.email||"",type:"slow",text:`로딩 ${x.total}초 · 멈춘 단계: ${x.stage}${x.net?` · ${x.net}`:""}${x.pre!=null?` · 시작전 ${x.pre}초`:""}${x.re?` · rest오류 ${x.re}`:""}${x.hid?` · 백그라운드 ${x.hid}초`:""}${x.to?` · 시간 초과 ${x.to}`:""}${x.ar?" · 돌아와서 자동 다시 시도":""}\n${x.pend&&x.pend.length?"안 끝난 읽기 "+x.pend.join(", ")+"\n":""}${x.rd&&x.rd.length?"읽기 "+x.rd.map(([l,ms,v])=>`${l} ${ms}ms ${v}`).join(" / ")+"\n":""}${(x.log||[]).map(([s,t])=>`${t}초 ${s}`).join("\n")}`.slice(0,2000),screen:"loading",club:"",ver:APPV+"·"+(x.ver||""),ua:String(x.ua||"").slice(0,200),status:"new",reply:"",at:serverTimestamp()}).catch(()=>{})}
+// 1107-25: 느린 로딩 기록 만들기(백그라운드 시간·안 끝난 읽기·시간 초과·자동 다시 시도 포함), 로딩 원 보임 여부
+const ldSp=()=>LD.on&&[...document.querySelectorAll("#app .spin")].some(x=>!x.closest(".sh"));
+function ldRep(sec,ar){const now=Date.now();LD.rep={stage:LD.st,log:LD.log.slice(-24),pre:LD.pre,rd:LD.rd.slice(-12),re:LD.re,ua:navigator.userAgent.slice(0,200),ver:BUILD,total:sec,hid:Math.round((LD.hid+(LD.hAt?now-LD.hAt:0))/1000),pend:RDR.pending(),to:LD.to,ar:ar?1:0,net:((navigator.connection||{}).effectiveType||"")+(TWA?" · 플레이 앱":" · 브라우저")};try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}
+setInterval(()=>{const sp=ldSp(),now=Date.now();let el=document.getElementById("ldst");
+ if(!sp){if(LD.s0&&LD.rep){LD.rep.total=Math.round((now-LD.s0)/1000);try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}LD.s0=0;LD.rep=null;LD.on=0;LD.hid=0;LD.to="";if(el)el.style.display="none";return}
  if(!LD.s0)LD.s0=Math.min(now,LD.log.length?now:LD.t0);const sec=Math.round((now-LD.s0)/1000);if(sec<8)return;
- if(!el){el=document.createElement("div");el.id="ldst";el.innerHTML='<span></span><button data-a="ldRe">다시 시도</button>';document.body.appendChild(el)}el.firstChild.textContent=`${LD.st} · ${sec}초`;el.style.display="flex";
- if(sec>=15){LD.rep={stage:LD.st,log:LD.log.slice(-24),pre:LD.pre,rd:LD.rd.slice(-12),re:LD.re,ua:navigator.userAgent.slice(0,200),ver:BUILD,total:sec,net:((navigator.connection||{}).effectiveType||"")+(TWA?" · 플레이 앱":" · 브라우저")};try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}},1000);
+ if(!el){el=document.createElement("div");el.id="ldst";el.innerHTML='<span></span><button data-a="ldRe">다시 시도</button>';document.body.appendChild(el)}el.firstChild.textContent=LD.to?"서버 응답이 없어요 · 다시 시도해 주세요":`${LD.st} · ${sec}초`;el.style.display="flex";
+ if(sec>=15)ldRep(sec)},1000);
+// 1107-25: 로딩 중에 다른 앱으로 갔다가(5초 이상) 돌아왔는데 읽기가 안 끝났으면 → 멈춘 연결일 수 있어 자동으로 다시 시도(1분에 한 번까지). 백그라운드 시간은 느린 로딩 기록에 따로 남김
+document.addEventListener("visibilitychange",()=>{const now=Date.now();if(document.visibilityState==="hidden"){LD.hAt=now;return}if(!LD.hAt)return;const away=now-LD.hAt;LD.hAt=0;LD.hid+=away;
+ if(!(away>=5000&&ldSp()&&RDR.pending().length))return;let last=0;try{last=+sessionStorage.getItem("cm_ar")||0}catch(e){}if(now-last<60000)return;
+ try{sessionStorage.setItem("cm_ar",String(now))}catch(e){}ldRep(LD.s0?Math.round((now-LD.s0)/1000):0,1);location.reload()});
 async function openClubs(){ld("클럽 목록 받는 중");pvEnd();S.memAt=0;S.clubsReady=false;
   const msP=takeMs(),cc=await cacheGet("clubs");
   if(cc&&Array.isArray(cc.list)){S.clubs=cc.list;S.clubsReady=true}   // 저장본 먼저(1101-3): 지난번 목록을 바로 보여 주고 아래에서 새로 받아 바꿈
@@ -1058,7 +1071,7 @@ ${F.mine&&F.mine.length?`<h2>보낸 의견</h2><div class="list">${F.mine.map(x=
 <div class="bar"><button data-a="fbSend">보내기</button></div></div>`},
 fbAdmin:()=>{const L=S.fbl||[],fl=S.form.fbf||"open",ls=L.filter(x=>fl==="all"||(fl==="open"?x.status!=="done":x.status==="done"));
  return `<div class="cmp"><button class="link bk" data-a="toMode"><span class="ar">←</span> 뒤로</button><h1>받은 의견</h1><div class="tabs">${[["open","처리 전"],["done","반영함"],["all","전체"]].map(([v,t])=>`<span data-a="fbFilter" data-v="${v}" class="${fl===v?"on":""}">${t} ${v==="all"?L.length:L.filter(x=>v==="open"?x.status!=="done":x.status==="done").length}</span>`).join("")}</div>
-${ls.length?ls.map(x=>`<div class="card" style="padding:12px 14px"><div class="row"><b style="font-size:14px">${esc(x.type==="slow"?"느린 로딩(자동)":FBT[x.type]||"기타")} · ${esc(x.name||"")}</b><span class="sub">${x.at&&x.at.toDate?x.at.toDate().toLocaleDateString("ko-KR"):""}</span></div><div class="sub" style="margin:2px 0 6px">${esc(x.club?x.club+" · ":"")}${esc(x.screen||"")} · ${esc(x.ver||"")}</div><div style="white-space:pre-wrap;margin-bottom:8px">${esc(x.text)}</div>
+${ls.length?ls.map(x=>`<div class="card" style="padding:12px 14px"><div class="row"><b style="font-size:14px">${esc(x.type==="slow"?"느린 로딩(자동)":FBT[x.type]||"기타")} · ${esc(x.name||"")}</b><span class="sub">${x.at&&x.at.toDate?x.at.toDate().toLocaleDateString("ko-KR"):""}</span></div><div class="sub" style="margin:2px 0 6px">${esc(x.club?x.club+" · ":"")}${esc(x.screen||"")} · ${esc(x.ver||"")}${x.ua?`<br>${esc(uaSum(x.ua))}`:""}</div><div style="white-space:pre-wrap;margin-bottom:8px">${esc(x.text)}</div>
 <div class="tgrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px">${Object.entries(FBS).map(([v,t])=>`<span data-a="fbSt" data-id="${x._id}" data-v="${v}" class="${x.status===v?"on":""}">${t}</span>`).join("")}</div><textarea id="rp_${x._id}" rows="2" placeholder="답변 (보낸 사람에게 보여요)">${esc(x.reply||"")}</textarea><button class="ghost" data-a="fbReply" data-id="${x._id}" style="margin:0">답변 저장</button></div>`).join(""):'<div class="card sub center">의견이 없어요</div>'}</div>`},
 xl:()=>{const X=S.xl,bk='<button class="link bk" data-a="xBack"><span class="ar">←</span> 뒤로</button>';
  if(X.saving)return `<div class="mid center"><div class="spin"></div><b>저장하는 중이에요</b></div>`;

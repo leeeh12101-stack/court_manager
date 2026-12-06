@@ -91,15 +91,42 @@ export function unpackTs(v, mkTs) {
 // 읽기 도우미: 한 번 읽기를 일반 웹 요청(REST)으로 먼저 보내고, hedgeMs 안에 안 오거나 실패하면 SDK로도 시도해 먼저 오는 쪽을 씀.
 // 둘 다 실패하면 SDK의 오류를 던짐(규칙 거절 등 원래 오류 그대로). 쓰기가 진행 중(busy)이면 SDK로만 읽고, REST가 연속 실패하면(bad≥3) 끔.
 // o = { pid, enabled, fetch, getToken, mkTs, sdkQuery(coll,filters), sdkGet(coll,id), busy(), rec(label,ms,via), onFail(label,e), hedgeMs }
+// 1107-25: timeoutMs(REST 요청 1번 제한, 기본 8초, 초과 시 1번 다시) · capMs(읽기 전체 제한, 기본 30초, 초과 시 code "deadline-exceeded"로 실패·rec "timeout"·onTimeout) · pending()(아직 안 끝난 읽기 이름)
 export function makeReader(o) {
-  const base = `projects/${o.pid}/databases/(default)/documents`, FSB = `https://firestore.googleapis.com/v1/${base}`, hedgeMs = o.hedgeMs == null ? 3000 : o.hedgeMs;
-  let bad = 0;
+  const base = `projects/${o.pid}/databases/(default)/documents`, FSB = `https://firestore.googleapis.com/v1/${base}`, hedgeMs = o.hedgeMs == null ? 3000 : o.hedgeMs,
+    timeoutMs = o.timeoutMs == null ? 8000 : o.timeoutMs, retries = o.retries == null ? 1 : o.retries, capMs = o.capMs == null ? 30000 : o.capMs;
+  const tmErr = () => { const e = new Error("응답 시간 초과"); e.code = "timeout"; return e };
+  let bad = 0, seq = 0; const pend = new Map();
+  // 읽기 하나를 감쌈: 진행 중 목록에 올리고, capMs 안에 안 끝나면 실패로 끝냄(늦게 온 결과는 버림)
+  function track(label, run) {
+    const id = ++seq, t0 = Date.now(); pend.set(id, label);
+    return new Promise((ok, no) => {
+      let done = 0;
+      const end = () => { done = 1; clearTimeout(tm); pend.delete(id) };
+      const tm = capMs > 0 ? setTimeout(() => { if (done) return; end(); if (o.rec) o.rec(label, Date.now() - t0, "timeout"); if (o.onTimeout) o.onTimeout(label); const e = new Error("서버 응답이 없어요"); e.code = "deadline-exceeded"; no(e) }, capMs) : 0;
+      run().then(r => { if (done) return; end(); ok(r) }, e => { if (done) return; end(); no(e) });
+    });
+  }
+  // 요청 한 번에 시간 제한(timeoutMs): 응답이 없으면 끊고(abort) code "timeout" 오류 — 멈춘 연결을 끝없이 기다리지 않음(1107-25)
+  async function call1(path, body, method) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    let tm = 0, to = 0;
+    const tp = new Promise((_, no) => { tm = setTimeout(() => { to = 1; if (ac) try { ac.abort() } catch (e) { } no(tmErr()) }, timeoutMs) });
+    const run = (async () => {
+      const tk = await o.getToken();
+      const init = { method: method || "POST", headers: body ? { Authorization: "Bearer " + tk, "Content-Type": "application/json" } : { Authorization: "Bearer " + tk }, body: body ? JSON.stringify(body) : undefined };
+      if (ac) init.signal = ac.signal;
+      const r = await o.fetch(FSB + path, init);
+      const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch (e) { }
+      if (!r.ok) throw fsError(r.status, j);
+      return j;
+    })();
+    run.catch(() => { });
+    try { return await Promise.race([run, tp]) } catch (e) { throw to ? tmErr() : e } finally { clearTimeout(tm) }
+  }
+  // 시간 초과면 새 요청으로 한 번 더(retries)
   async function call(path, body, method) {
-    const tk = await o.getToken();
-    const r = await o.fetch(FSB + path, { method: method || "POST", headers: body ? { Authorization: "Bearer " + tk, "Content-Type": "application/json" } : { Authorization: "Bearer " + tk }, body: body ? JSON.stringify(body) : undefined });
-    const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch (e) { }
-    if (!r.ok) throw fsError(r.status, j);
-    return j;
+    for (let i = 0; ; i++) { try { return await call1(path, body, method) } catch (e) { if (!(e && e.code === "timeout") || i >= retries) throw e } }
   }
   const rGet = async (coll, id) => { try { return docSnap(await call(`/${coll}/${encodeURIComponent(id)}`, null, "GET"), o.mkTs) } catch (e) { if (e && e.status === 404) return missSnap(id); throw e } };
   const rQuery = async (coll, fl) => parseRunQuery(await call(":runQuery", fsQuery(coll, fl)), o.mkTs);
@@ -113,13 +140,14 @@ export function makeReader(o) {
         fail = e => { if (done) return; done = 1; clearTimeout(tm); no(e) },
         sdk = () => { if (sOn) return; sOn = 1; clearTimeout(tm); sf().then(r => fin("sdk", r), e => { sDead = 1; se = e; if (rDead) fail(e) }) };
       tm = setTimeout(sdk, hedgeMs);
-      rf().then(r => { bad = 0; fin("rest", r) }, e => { rDead = 1; bad += e instanceof TypeError ? 2 : 1; if (o.onFail) o.onFail(label, e); if (!sOn) sdk(); else if (sDead) fail(se) });
+      rf().then(r => { bad = 0; fin("rest", r) }, e => { rDead = 1; bad += e instanceof TypeError || (e && e.code === "timeout") ? 2 : 1; if (o.onFail) o.onFail(label, e); if (!sOn) sdk(); else if (sDead) fail(se) });
     });
   }
   return {
-    fq: (label, coll, fl) => hedge(label, () => rQuery(coll, fl), () => o.sdkQuery(coll, fl)),
-    fd: (label, coll, id) => hedge(label, () => rGet(coll, id), () => o.sdkGet(coll, id)),
-    fdm: (label, coll, ids) => ids.length ? hedge(label, () => rBatch(coll, ids), () => Promise.all(ids.map(id => o.sdkGet(coll, id).catch(() => missSnap(id))))) : Promise.resolve([]),
+    fq: (label, coll, fl) => track(label, () => hedge(label, () => rQuery(coll, fl), () => o.sdkQuery(coll, fl))),
+    fd: (label, coll, id) => track(label, () => hedge(label, () => rGet(coll, id), () => o.sdkGet(coll, id))),
+    fdm: (label, coll, ids) => ids.length ? track(label, () => hedge(label, () => rBatch(coll, ids), () => Promise.all(ids.map(id => o.sdkGet(coll, id).catch(() => missSnap(id)))))) : Promise.resolve([]),
+    pending: () => [...new Set(pend.values())],
     get bad() { return bad }
   };
 }

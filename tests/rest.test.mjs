@@ -111,5 +111,18 @@ const mk = (over = {}) => {
 { let url = "", body = null; const t = mk({ fetch: async (u, init) => { url = u; body = init.body; return resp(true, 200, [{ readTime: "t" }]) } }); await t.rd.fq("q", "games", [["clubId", "==", "c1"]]);
   eq("요청 주소·본문", [url, JSON.parse(body).structuredQuery.from[0].collectionId], ["https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents:runQuery", "games"]); }
 
+// ---------- 1107-25: 시간 제한·다시 보내기·전체 제한·진행 중 목록
+{ let n = 0, aborted = 0; const t = mk({ timeoutMs: 30, hedgeMs: 5000, fetch: async (u, init) => { n++; if (n === 1) return new Promise((_, no) => { init.signal && init.signal.addEventListener("abort", () => { aborted++; no(new Error("aborted")) }) }); return resp(true, 200, fsDoc1) } });
+  const d = await t.rd.fd("a", "clubs", "K");
+  eq("REST 응답 없으면 끊고 새 요청으로 한 번 더", [d.data().n, n, aborted, t.recs[0][1], t.calls()], [1, 2, 1, "rest", 0]); }
+{ const never = () => new Promise(() => { }); const tos = [];
+  const t = mk({ timeoutMs: 20, hedgeMs: 10, capMs: 120, fetch: never, sdkGet: never, onTimeout: l => tos.push(l) });
+  const p = t.rd.fd("클럽 문서", "clubs", "K"); await sleep(5);
+  eq("진행 중 읽기 이름", t.rd.pending(), ["클럽 문서"]);
+  let e = null; try { await p } catch (x) { e = x }
+  eq("둘 다 응답 없으면 전체 제한에서 실패", [e && e.code, t.recs[0] && t.recs[0][1], tos, t.rd.pending()], ["deadline-exceeded", "timeout", ["클럽 문서"], []]); }
+{ const t = mk({ timeoutMs: 20, hedgeMs: 10, fetch: () => new Promise(() => { }) }); const d = await t.rd.fd("a", "clubs", "K");
+  eq("REST가 멈춰도 SDK가 오면 그 결과", [d.data().via, t.rd.pending()], ["sdk", []]); }
+
 console.log(`\n${fail ? "❌" : "✅"} 통과 ${pass} · 실패 ${fail}`);
 if (fail) process.exit(1);
