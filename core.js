@@ -143,6 +143,20 @@ export const rcKey=(s,e,c)=>`${s}-${e}_${c}`;
 export const rcKeys=(slots,courts)=>{const o=[];(slots||[]).forEach(([s,e])=>(courts||[]).forEach(c=>o.push(rcKey(s,e,c))));return o};
 // 시간대 칩 누르기: 시작 h부터 unit시간 슬롯 추가(다음 슬롯과 겹치면 그 앞까지). 이미 슬롯 안이면 null
 export function rcAddSlot(slots,h,unit){const L=(slots||[]).map(x=>[x[0],x[1]]).sort((a,b)=>a[0]-b[0]);if(L.some(([s,e])=>h>=s&&h<e))return null;const nx=L.find(([s])=>s>h),e=Math.min(h+(unit||1),24,nx?nx[0]:24);if(e<=h)return null;return [...L,[h,e]].sort((a,b)=>a[0]-b[0])}
+// 시간대 범위 [[시작,끝]…]를 단위(1·2시간)로 나누기 — 딱 안 나눠지면 마지막 칸만 짧게, 겹치는 범위는 앞 것 우선(1107-30)
+export function rcSplit(ranges,unit){const u=Math.max(1,unit||1),o=[];(ranges||[]).map(x=>[+x[0],+x[1]]).filter(([s,e])=>e>s).sort((a,b)=>a[0]-b[0]).forEach(([s,e])=>{for(let h=s;h<e;h+=u){const t=Math.min(h+u,e);if(!o.some(([a,b])=>h<b&&t>a))o.push([h,t])}});return o.sort((a,b)=>a[0]-b[0])}
+// 예전 슬롯 목록 → 이어진 것끼리 묶은 범위
+export function rcMerge(slots){const o=[];(slots||[]).map(x=>[+x[0],+x[1]]).sort((a,b)=>a[0]-b[0]).forEach(([s,e])=>{const l=o[o.length-1];if(l&&s<=l[1])l[1]=Math.max(l[1],e);else o.push([s,e])});return o}
+// 코트 이름: 숫자면 "3번", 아니면 그대로(A·실내1)
+export const rcCn=c=>/^\d+$/.test(String(c))?c+"번":String(c);
+const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+// 코트 이름 늘리기·줄이기: 모두 알파벳 한 글자면 다음 글자, 아니면 다음 번호
+export function rcGrow(names,t){const L=(names||[]).map(String).slice(0,Math.max(0,t));const az=L.length&&L.every(x=>/^[A-Z]$/.test(x));
+ while(L.length<t){let n;if(az){const i=Math.max(...L.map(x=>AZ.indexOf(x)))+1;n=i<26?AZ[i]:null}if(!n){let m=Math.max(0,...L.filter(x=>/^\d+$/.test(x)).map(Number))+1;while(L.includes(String(m)))m++;n=String(m)}L.push(n)}return L}
+// 1,2,3 ↔ A,B,C: 숫자 이름이 하나라도 있으면 숫자→알파벳(1~26), 없으면 알파벳 한 글자→숫자. 직접 지은 이름은 그대로. {names, map:{옛:새}}
+export function rcSwap(names){const L=(names||[]).map(String),toAz=L.some(x=>/^\d+$/.test(x)),map={};
+ const out=L.map(x=>{let y=x;if(toAz&&/^\d+$/.test(x)&&+x>=1&&+x<=26)y=AZ[+x-1];else if(!toAz&&/^[A-Z]$/.test(x))y=String(AZ.indexOf(x)+1);map[x]=y;return y});
+ if(new Set(out).size!==out.length)return{names:L,map:Object.fromEntries(L.map(x=>[x,x]))};return{names:out,map}}
 // 슬롯 끝 시각 고를 수 있는 값(다음 슬롯 시작·24시까지)
 export const rcEnds=(slots,s)=>{const nx=(slots||[]).filter(x=>x[0]>s).sort((a,b)=>a[0]-b[0])[0],m=Math.min(24,nx?nx[0]:24),o=[];for(let e=s+1;e<=m;e++)o.push(e);return o};
 // 예약 오픈 날짜(yyyymmdd) 고르기: 매주 dow(0=일) — 지난 오픈은 그다음 날 자정까지 보여 주고, 그 뒤엔 다음 오픈

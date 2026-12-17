@@ -361,9 +361,28 @@ details.sd summary{list-style:none;cursor:pointer;display:flex;justify-content:s
 .crcard .crcl>span:last-child{margin-left:auto}
 .crcd{font-variant-numeric:tabular-nums;color:var(--main);font-weight:600}
 .crcd.big{font-size:20px}
-.crme{text-align:center}
-.crk{font-size:17px;font-weight:600;margin-top:2px}
-.crbig{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;margin:8px 0 2px;color:var(--main)}
+.crme{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:14px}
+.crme b{font-weight:600;white-space:nowrap}
+.crmr{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.crmr .ok{color:#2e7d32;font-weight:600}.crmr .no{color:#c62828;font-weight:600}
+.crpush{box-shadow:0 0 0 1.5px var(--pt),var(--sh)}
+.crpush .row{gap:4px;margin-bottom:10px;font-size:15px}
+.crpush button{margin:0}
+.crok{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:13px;color:var(--main)}
+.crok .lnk{margin-left:auto}
+.crat .crc{cursor:pointer;position:relative}
+.crc.crsel{box-shadow:0 0 0 2px var(--main)}
+.crpn{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--main)}
+.crpnl{box-shadow:0 0 0 1.5px var(--pt),var(--sh)}
+.crtg{padding:4px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--sub);cursor:pointer;margin-left:6px}
+.crtg.on{background:var(--main);color:#fff;box-shadow:none}
+.crg3b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.crg3b button{margin:0}
+.crsw{margin-left:auto;padding:5px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;cursor:pointer;white-space:nowrap}
+.crcn .crch{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.crrg{display:grid;grid-template-columns:1fr auto 1fr 24px;gap:8px;align-items:center;margin-bottom:8px}
+.crrg select{margin:0}
+.crrga{display:block;text-align:center;margin-top:10px;font-size:14px}
 .crst{margin:10px 0 2px;font-weight:600}
 .crst .ok{color:#2e7d32}.crst .no{color:#c62828}
 .crg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -421,3 +440,4 @@ details.sd summary{list-style:none;cursor:pointer;display:flex;justify-content:s
 .crxr{padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .crjn .crrw{padding:2px 0}
 .crjn .crrw+.crrw{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.crg3b .ghost.warn{color:#B3261E}

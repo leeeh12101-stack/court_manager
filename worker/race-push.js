@@ -1,4 +1,4 @@
-// 코트 예약전 푸시 알림 서버(1107-28) — Cloudflare Workers 무료, 1분마다 실행
+// 코트 잡기 푸시 알림 서버(1107-28) — Cloudflare Workers 무료, 1분마다 실행
 // 하는 일: 곧 열리는 courtRaces 회차를 찾아 FCM으로 알림 보내기
 //  · 오픈 N분 전(클럽 설정 clubs.race.al) → 참여자·담당 전원
 //  · 오픈 3분 뒤 → 결과를 아직 안 알린 담당자에게 "결과를 알려 주세요"
@@ -38,7 +38,7 @@ export function dec(v) {
 const encV = x => typeof x === "number" ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x }) : typeof x === "string" ? { stringValue: x } : typeof x === "boolean" ? { booleanValue: x } : { nullValue: null };
 const docOf = d => { const o = {}; for (const [k, v] of Object.entries(d.fields || {})) o[k] = dec(v); return o };
 
-const kl = k => { const [t, c] = String(k).split("_"), [s, e] = t.split("-"); return `${c}번 코트 · ${s}–${e}시` };
+const kl = k => { const i = String(k).indexOf("_"), t = String(k).slice(0, i), c = String(k).slice(i + 1), [s, e] = t.split("-"); return `${/^\d+$/.test(c) ? c + "번" : c} 코트 · ${s}–${e}시` };
 
 // 회차 하나에서 보낼 알림 목록 만들기(순수 계산 — 시험 가능)
 export function plan(r, club, now) {
@@ -51,7 +51,7 @@ export function plan(r, club, now) {
   for (const m of al) {
     const t = ms - m * MIN; if (now < t - 20000 || now > t + 90000) continue;
     for (const u of who) { const id = `a${m}_${u}`; if (sent[id]) continue; const k = keyOf(u);
-      out.push({ id, u, title: `${m}분 뒤 코트 예약이 열려요`, body: k ? `내 담당 ${kl(k)}` : `${name} 코트 예약전`, tag: `${r.id}_a${m}` }) }
+      out.push({ id, u, title: `${m}분 뒤 코트 예약이 열려요`, body: k ? `내 담당 ${kl(k)}` : `${name} 코트 잡기`, tag: `${r.id}_a${m}` }) }
   }
   if (now >= ms + 3 * MIN && now < ms + 30 * MIN)
     for (const u of who) { const k = keyOf(u), id = `rq_${u}`; if (!k || res[u] || sent[id] || Object.values(res).some(v => v && v.r === "ok" && v.k === k)) continue;
