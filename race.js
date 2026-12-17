@@ -140,7 +140,7 @@ ${opened ? `<div class="crlg"><span class="ok">확보</span><span class="no">실
     const etcBtn = opened && edit && joined && !mk ? `<button class="ghost" data-a="crRsOpen">다른 코트 잡았어요</button>` : "";
     const act = opened && d ? `<div class="crg2"><button class="ghost" data-a="crShare">결과 공유</button>${X.can("meeting") ? '<button class="ghost" data-a="crMtg">모임 만들기</button>' : X.can("notice") ? '<button class="ghost" data-a="crNotice">공지 올리기</button>' : ""}</div>` : "";
     return `<div class="cmp">${bk("crBack")}<h1>${NM} ${qm("crOpen")}</h1><div class="sub" style="margin:-4px 2px 12px">${c.rep ? "매주 " + X.DOW[c.dow ?? 5] : md(k.open)} ${esc(k.at)} 오픈 · ${md(k.play)} 코트</div>
-${adm ? `<div class="crg2" style="margin:0 0 10px"><button class="ghost" data-a="crAsgOpen">담당 배정</button><button class="ghost" data-a="crSetOpen">설정</button></div>` : ""}${c.url ? '<button class="ghost" data-a="crUrl" style="margin:0 0 10px">예약 사이트 열기</button>' : ""}
+${adm ? `<div class="crg2" style="margin:0 0 10px"><button class="ghost" data-a="crAsgOpen">담당 배정</button><button class="ghost" data-a="crSetOpen">설정</button></div>` : ""}${c.url ? `<div class="crul"><button class="ghost" data-a="crUrl">예약 사이트 열기</button><button class="ghost cpy" data-a="crUrlCp" aria-label="링크 복사"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>` : ""}
 ${!d && R() && R().st === "load" ? '<div class="center" style="padding:30px"><div class="spin"></div></div>' : `${push}${mine}${join}${etcBtn}<h2>${opened ? "예약 결과" : "담당 배정"}</h2><div class="card crtc">${table(d, opened)}</div>${act}`}${sheets()}</div>`;
   }
   function vAsg() {
@@ -239,7 +239,18 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
         await load(true); if (!y || alOn()) toast(y ? "참여했어요" : "참여를 취소했어요") } catch (e) { return pop("저장하지 못했어요. 잠시 뒤 다시 해 주세요.") }
       if (y && !alOn() && await ask("참여했어요! 담당 시간이 되면 알람을 보내드릴까요?", "알람 받기", "나중에")) CA.crAlT();
     },
-    crUrl() { const u = (cfg() || {}).url; if (u) window.open(/^https?:\/\//.test(u) ? u : "https://" + u, "_blank") },
+    // 안드로이드 앱(플레이 앱·홈 화면 앱)에서는 크롬 본 앱으로 열기 → 크롬에 저장된 로그인·비밀번호 자동 입력이 그대로(1107-31). 크롬이 없으면 기본 브라우저
+    crUrl() {
+      const r = (cfg() || {}).url; if (!r) return; const u = /^https?:\/\//i.test(r) ? r : "https://" + r;
+      let app = false; try { app = matchMedia("(display-mode: standalone)").matches || /^android-app:/.test(document.referrer) } catch (e) { }
+      if (/Android/i.test(navigator.userAgent) && app) { const m = u.match(/^(https?):\/\/(.*)$/i); location.href = `intent://${m[2]}#Intent;scheme=${m[1].toLowerCase()};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end`; return }
+      window.open(u, "_blank");
+    },
+    async crUrlCp() {
+      const r = (cfg() || {}).url; if (!r) return; const u = /^https?:\/\//i.test(r) ? r : "https://" + r;
+      try { await navigator.clipboard.writeText(u) } catch (e) { const t = document.createElement("textarea"); t.value = u; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy") } catch (x) { } t.remove() }
+      toast("링크를 복사했어요");
+    },
     async crAlT() {
       if (alOn()) { if (!await ask("알람을 끌까요?\n\n이 폰으로 오는 코트 잡기 알림이 멈춰요.", "끄기", "취소")) return; try { localStorage.setItem(alKey(), "0") } catch (e) { } await X.pushOff(); rr(); return }
       try { localStorage.setItem(alKey(), "1") } catch (e) { }

@@ -368,6 +368,7 @@ details.sd summary{list-style:none;cursor:pointer;display:flex;justify-content:s
 .crpush{box-shadow:0 0 0 1.5px var(--pt),var(--sh)}
 .crpush .row{gap:4px;margin-bottom:10px;font-size:15px}
 .crpush button{margin:0}
+.crul{display:flex;gap:8px;margin:0 0 10px}.cmp .crul button{margin:0}.crul .cpy{flex:0 0 46px;width:46px;padding:0;display:flex;align-items:center;justify-content:center}
 .crok{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:13px;color:var(--main)}
 .crok .lnk{margin-left:auto}
 .crat .crc{cursor:pointer;position:relative}
