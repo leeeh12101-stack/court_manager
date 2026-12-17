@@ -41,7 +41,7 @@ export function crInstall(X) {
     try { const d = await X.rdGet(k.id); if (S.cr0 !== r) return; if (!r.sub) r.rd = d; r.st = "ok" } catch (e) { r.st = "err" }
     reRender();
   }
-  const blank = (k, extra) => ({ clubId: S.cur.id, open: k.open, play: k.play, at: k.at, join: {}, asg: {}, pin: {}, res: {}, star: { ...((cfg() || {}).star || {}) }, ...extra, updatedAt: X.ts() });
+  const blank = (k, extra) => ({ clubId: S.cur.id, open: k.open, play: k.play, at: k.at, ms: k.ms, join: {}, asg: {}, pin: {}, res: {}, star: { ...((cfg() || {}).star || {}) }, ...extra, updatedAt: X.ts() });
   async function ensure(extra) {
     const k = cur(), r = R(); if (!k || !r) return false; if (r.rd) return true;
     const d = blank(k, extra || {}); await X.rdSet(k.id, d); r.rd = { ...d, updatedAt: null }; return true;
@@ -72,8 +72,9 @@ export function crInstall(X) {
   const fired = (rid, m) => { try { const k = `cm_crf_${rid}_${m}`; if (localStorage.getItem(k)) return true; localStorage.setItem(k, "1"); return false } catch (e) { return false } };
   function buzz() { try { navigator.vibrate && navigator.vibrate([200, 100, 200]) } catch (e) { } }
   function beep() { try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.value = .2; o.start(); o.stop(C.currentTime + .35); setTimeout(() => C.close(), 600) } catch (e) { } }
+  const pushed = () => { try { return !!localStorage.getItem("cm_pt") } catch (e) { return false } };
   async function notify(t, b, tag) {
-    toast(t); buzz(); beep();
+    toast(t); buzz(); beep(); if (pushed()) return;   // 푸시가 켜져 있으면 폰 알림은 서버가 보냄(겹치지 않게)
     try { if (window.Notification && Notification.permission === "granted" && navigator.serviceWorker) { const r = await navigator.serviceWorker.ready; r.showNotification(t, { body: b, tag, renotify: true, vibrate: [200, 100, 200], icon: "icon-192.png", badge: "icon-192.png" }) } } catch (e) { }
   }
   function alarmTick(k, d, now) {
@@ -213,6 +214,7 @@ ${pool.length ? `<div class="crgr">${pool.map(u => { const w = where(u); return 
     const near = now > k.ms - 15 * 60000 && now < k.ms + 60 * 60000;
     if (r && r.rid === k.id && (SCR.includes(S.screen) || (near && S.screen === "clubHome"))) subOn(); else subOff();
     alarmTick(k, d, now);
+    if (!S.crPt && alOn() && window.Notification && Notification.permission === "granted") { S.crPt = 1; X.pushReg(false) }
     if (r && r.rid === k.id && !r.opd && now >= k.ms) { r.opd = 1; reRender() }
     if (d && now >= k.ms + 60000 && now < k.end && myKey(d) && !(d.res || {})[me()] && !S.crRs && !(S.crRsX || {})[k.id] && ["clubHome", "race"].includes(S.screen) && !document.querySelector("#app .sh") && !S.pv) { openRs(); rr() }
   }, 500);
@@ -225,7 +227,8 @@ ${pool.length ? `<div class="crgr">${pool.map(u => { const w = where(u); return 
       const k = cur(), u = me(), y = el.dataset.cv === "1"; if (!k || S.pv) return y ? X.pvHold() : null;
       try { if (y && !rd()) { await ensure({ join: { [u]: String(S.profile.name || "").slice(0, 20) } }) }
         else await X.rdUpd(k.id, { ["join." + u]: y ? String(S.profile.name || "").slice(0, 20) : X.del(), updatedAt: X.ts() });
-        await load(true); toast(y ? "참여했어요" : "참여를 취소했어요") } catch (e) { pop("저장하지 못했어요. 잠시 뒤 다시 해 주세요.") }
+        await load(true); toast(y ? "참여했어요" : "참여를 취소했어요") } catch (e) { return pop("저장하지 못했어요. 잠시 뒤 다시 해 주세요.") }
+      if (y && !alOn() && await ask("예약 오픈 전에 알람을 받을까요?", "알람 켜기", "나중에")) CA.crAlT();
     },
     crUrl() { const u = (cfg() || {}).url; if (u) window.open(/^https?:\/\//.test(u) ? u : "https://" + u, "_blank") },
     crIcs() {
@@ -234,10 +237,11 @@ ${pool.length ? `<div class="crgr">${pool.map(u => { const w = where(u); return 
       toast("캘린더 파일을 받았어요. 열어서 일정에 추가해 주세요");
     },
     async crAlT() {
-      if (alOn()) { try { localStorage.setItem(alKey(), "0") } catch (e) { } rr(); return }
-      try { if (window.Notification && Notification.permission === "default") await Notification.requestPermission() } catch (e) { }
-      try { localStorage.setItem(alKey(), "1") } catch (e) { } rr();
-      pop(window.Notification && Notification.permission === "granted" ? "알람을 켰어요. 앱이 열려 있거나 방금 닫았을 때 울려요.\n\n앱을 완전히 닫아도 울리게 하려면 '캘린더'로 일정을 추가해 주세요." : "앱 화면이 켜져 있을 때 진동·소리로 알려 드려요.\n\n폰 알림을 받으려면 브라우저 설정에서 이 앱의 알림을 허용해 주세요. 확실하게 받으려면 '캘린더'로 일정을 추가해 주세요.");
+      if (alOn()) { if (!await ask("알람을 끌까요?\n\n이 폰으로 오는 예약전 알림이 멈춰요.", "끄기", "취소")) return; try { localStorage.setItem(alKey(), "0") } catch (e) { } await X.pushOff(); rr(); return }
+      try { localStorage.setItem(alKey(), "1") } catch (e) { }
+      const r = await X.pushReg(true); rr();
+      if (r === "ok") toast("알람을 켰어요. 앱을 닫아도 알림이 와요");
+      else pop(r === "denied" ? "폰에서 이 앱의 알림이 꺼져 있어요.\n\n폰 설정 › 앱 › Court Manager › 알림을 켠 뒤 다시 눌러 주세요. 그전까지는 앱 화면이 켜져 있을 때만 진동·소리로 알려 드려요." : "앱 화면이 켜져 있을 때 진동·소리로 알려 드려요.\n\n앱을 닫아도 확실하게 받으려면 '캘린더'로 일정을 추가해 주세요.");
     },
     crCell(el) {
       const d = rd(), k = el.dataset.ck; if (!d || !k) return; const A = (d.asg || {})[k] || [], R0 = d.res || {}, opened = Date.now() >= cur().ms;
@@ -349,10 +353,16 @@ ${pool.length ? `<div class="crgr">${pool.map(u => { const w = where(u); return 
       if (F.on) { if (!F.rep && !/^\d{8}$/.test(F.od)) return pop("오픈 날짜를 골라 주세요."); if (!/^\d{1,2}:\d{2}$/.test(F.at)) return pop("오픈 시각을 넣어 주세요.");
         if (!F.courts.length) return pop("노릴 코트를 하나 이상 골라 주세요."); if (!F.slots.length) return pop("시간대를 하나 이상 만들어 주세요."); if (!F.al.length) return pop("알람 시점을 하나 이상 골라 주세요.") }
       const old = cfg() || {}, c = { on: F.on ? 1 : 0, rep: F.rep ? 1 : 0, dow: F.dow, od: F.rep ? "" : F.od, at: F.at, plus: F.plus, tot: F.tot, courts: F.courts, unit: F.unit, slots: F.slots.slice().sort((a, b) => a[0] - b[0]), al: F.al, url: F.url, ace: old.ace || [], star: old.star || {} };
-      try { await saveCfg(c); S.crf = null; toast("저장했어요"); go("race"); load(true) } catch (e) { pop("저장하지 못했어요. 권한이 있는지 확인해 주세요.") }
+      try { await saveCfg(c); const k = cur(), d = rd(); if (k && d && (d.ms !== k.ms || d.at !== k.at)) await X.rdUpd(k.id, { ms: k.ms, at: k.at, play: k.play }).catch(() => { }); S.crf = null; toast("저장했어요"); go("race"); load(true) } catch (e) { pop("저장하지 못했어요. 권한이 있는지 확인해 주세요.") }
     },
   };
   const CV = { race: () => vRace(), raceAsg: () => vAsg(), raceSet: () => vSet() };
   const CB = { race: () => CA.crBack(), raceAsg: () => CA.crAsgBack(), raceSet: () => CA.crSetBack() };
-  return { V: CV, A: CA, BACK: CB, card, setRow, shut };
+  // 알림을 눌러 들어오면 그 클럽의 예약전 화면으로
+  function deep() {
+    let c = ""; try { c = sessionStorage.getItem("cm_go_race") || "" } catch (e) { } if (!c || !S.user || !S.clubsReady) return;
+    const club = (S.clubs || []).find(x => x.id === c); if (!club) return; try { sessionStorage.removeItem("cm_go_race") } catch (e) { }
+    if (!S.cur || S.cur.id !== c) X.openClub(c); go("race"); load(true);
+  }
+  return { V: CV, A: CA, BACK: CB, card, setRow, shut, deep };
 }

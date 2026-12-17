@@ -1,0 +1,8 @@
+# 코트 예약전 푸시 알림 서버(Cloudflare Workers 무료) — 1분마다 실행
+# 배포: GitHub Actions(.github/workflows/push-worker.yml)가 main에 올라오면 자동으로
+name = "court-manager-push"
+main = "race-push.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["* * * * *"]

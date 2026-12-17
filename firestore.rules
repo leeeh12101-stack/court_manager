@@ -145,6 +145,10 @@ service cloud.firestore {
     // 보내기·고치기는 본인만, 대진이 확정되기 전(sessions 문서에 rounds 없음)까지. 담당자는 확인 표시(seen)만 바꿈.
     function dnWriter(c, d) { return exists(/databases/$(db)/documents/sessions/$(c + '_' + d)) && get(/databases/$(db)/documents/sessions/$(c + '_' + d)).data.get('drawWriterId', '') == me(); }
     function dnOpenDraw(c, d) { return !exists(/databases/$(db)/documents/sessions/$(c + '_' + d)) || !get(/databases/$(db)/documents/sessions/$(c + '_' + d)).data.keys().hasAny(['rounds']); }
+    // 예약전 푸시 알림 주소(1107-28): 본인만 쓰기·읽기. 서버(서비스 계정)가 읽어 보냄
+    match /pushTokens/{u} {
+      allow read, write: if request.auth != null && request.auth.uid == u;
+    }
     // 코트 예약전(1107-27): id = 클럽_오픈날짜. 회원은 내 참여(join)·내 결과(res)만, 예약전 권한자는 전부
     match /courtRaces/{r} {
       allow get: if isActive(r.split('_')[0]);

@@ -1,4 +1,4 @@
-const V = 'cm-v86';
+const V = 'cm-v87';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'core.js', 'ft.js', 'ft-core.js', 'ft-data.js', 'race.js', 'rest-core.js', 'tips.js', 'privacy.html', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -13,5 +13,17 @@ self.addEventListener('fetch', e => {
     let done = false; const go = r => { if (!done && r) { done = true; res(r); } };
     const t = setTimeout(() => caches.match(e.request).then(go), 3000);
     net.then(r => { clearTimeout(t); go(r); }).catch(() => caches.match(e.request).then(r => go(r || Response.error())));
+  }));
+});
+// 코트 예약전 푸시(1107-28): 서버(worker/race-push.js)가 FCM 데이터 메시지로 보냄 → 여기서 알림 띄우기
+self.addEventListener('push', e => {
+  let d = {}; try { const j = e.data ? e.data.json() : {}; d = j.data || (j.notification) || j; } catch (x) { }
+  e.waitUntil(self.registration.showNotification(d.title || 'Court Manager', { body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], data: { c: d.c || '' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const c = (e.notification.data || {}).c || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    const w = L[0]; if (w) { if (c) w.postMessage({ t: 'race', c }); return w.focus(); }
+    return self.clients.openWindow('./' + (c ? '?race=' + encodeURIComponent(c) : ''));
   }));
 });

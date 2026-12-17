@@ -28,7 +28,7 @@ for f in ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "race.js", "
     ok &= c == 0
 
 # 2. core.js 테스트
-for t in ["tests/core.test.mjs", "tests/ft.test.mjs", "tests/rest.test.mjs"]:
+for t in ["tests/core.test.mjs", "tests/ft.test.mjs", "tests/rest.test.mjs", "tests/worker.test.mjs"]:
     c, o = run(["node", t])
     print(f"[테스트] {t.split('/')[-1]}:", o.splitlines()[-1] if o else o)
     ok &= c == 0

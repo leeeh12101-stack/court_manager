@@ -24,6 +24,7 @@
 | `core.js` | **순수 계산**(Firebase·화면 무관) → 자동 테스트 대상 |
 | `rest-core.js` | **읽기 도우미**(1101-2): Firestore REST 요청 만들기·응답 풀기·저장본 시간값 포장, `makeReader`(REST 먼저·늦으면 SDK도). 테스트 `tests/rest.test.mjs` 41개. `sw.js` SHELL에 포함 |
 | `ft-data.js` / `ft-core.js` / `ft.js` | **포백 테스트**: 문구 모음 / 순수 계산(테스트 `tests/ft.test.mjs`) / 화면·동작(app.js가 `ftInstall()`로 V·A·BACK에 합침) |
+| `worker/race-push.js` | **예약전 푸시 서버**(1107-28, Cloudflare Workers 무료, 1분마다). main에 올리면 `push-worker.yml`이 배포(비밀값 없으면 건너뜀). 시험 `tests/worker.test.mjs` |
 | `race.js` | **코트 예약전**(1107-27): 화면·동작(app.js가 `crInstall()`로 V·A·BACK에 합침, 계산은 core.js `rc*`). 설정 `clubs.race`, 회차 `courtRaces`. 상태 이름 `S.cr0`(회차)·`S.cra`(배정 초안)·`S.crf`(설정 초안)·`S.crRs/crPk/crCh/crPl`(아래 창) |
 | `firebase-config.js` | ⚠ **절대 덮어쓰지 말 것**(1029-1부터 `authDomain`은 `leeeh12101-stack.github.io` — 로그인 도우미 파일이 보조 저장소 `/__/auth/`에 있음, 되돌리면 아이폰 홈 화면 앱 로그인 실패)(App Check 키·개발자 이메일 포함, 저장소 것이 최신). 사진 AI 전용 프로젝트 설정 `aiConfig`·`aiCheckKey`는 사용자가 직접 붙여 넣음(1021-7) |
 | `firestore.rules` | 보안 규칙. `main`에 푸시하면 **자동 게시**(GitHub Actions `.github/workflows/firestore-rules.yml`, Secret `FIREBASE_SERVICE_ACCOUNT` = 규칙 게시 전용 서비스 계정 `github-rules-deploy`). 수동 재실행: Actions › Firestore rules deploy › Run workflow |
