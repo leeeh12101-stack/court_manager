@@ -137,3 +137,30 @@ export function guestRecent(ap,td){const L={};(ap||[]).forEach(p=>{if(!p||!p.gue
 export function agoLab(dk,td){const d=Math.round(dayDiff(dk,td));return d<1?"오늘":d<2?"어제":d<7?`${d}일 전`:d<30?`${Math.floor(d/7)}주 전`:`${Math.floor(d/30)}달 전`}
 // 사진 포/백 표시 → 팀 포지션 번호(0=포·백, 1=백·포, 2=없음). 한 사람만 적혔으면 짝은 반대, 둘이 같으면 없음(1021-11)
 export const phPos=a=>{if(!Array.isArray(a))return 2;const v=[0,1].map(i=>/포|^f|fore|듀스|deuce/i.test(String(a[i]||""))?"f":/백|^b|back|애드|ad/i.test(String(a[i]||""))?"b":"");return (v[0]==="f"&&v[1]!=="f")||(v[0]===""&&v[1]==="b")?0:(v[0]==="b"&&v[1]!=="b")||(v[0]===""&&v[1]==="f")?1:2};
+// ── 코트 예약전(1107-27) ──
+// 칸 이름: "시작-끝_코트" (예: "19-21_2"). 시간은 정수 시(0~24)
+export const rcKey=(s,e,c)=>`${s}-${e}_${c}`;
+export const rcKeys=(slots,courts)=>{const o=[];(slots||[]).forEach(([s,e])=>(courts||[]).forEach(c=>o.push(rcKey(s,e,c))));return o};
+// 시간대 칩 누르기: 시작 h부터 unit시간 슬롯 추가(다음 슬롯과 겹치면 그 앞까지). 이미 슬롯 안이면 null
+export function rcAddSlot(slots,h,unit){const L=(slots||[]).map(x=>[x[0],x[1]]).sort((a,b)=>a[0]-b[0]);if(L.some(([s,e])=>h>=s&&h<e))return null;const nx=L.find(([s])=>s>h),e=Math.min(h+(unit||1),24,nx?nx[0]:24);if(e<=h)return null;return [...L,[h,e]].sort((a,b)=>a[0]-b[0])}
+// 슬롯 끝 시각 고를 수 있는 값(다음 슬롯 시작·24시까지)
+export const rcEnds=(slots,s)=>{const nx=(slots||[]).filter(x=>x[0]>s).sort((a,b)=>a[0]-b[0])[0],m=Math.min(24,nx?nx[0]:24),o=[];for(let e=s+1;e<=m;e++)o.push(e);return o};
+// 예약 오픈 날짜(yyyymmdd) 고르기: 매주 dow(0=일) — 지난 오픈은 그다음 날 자정까지 보여 주고, 그 뒤엔 다음 오픈
+export function rcOpenDay(cfg,now){if(!cfg.rep)return cfg.od||"";
+ const fmt=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+ const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),back=(t.getDay()-(cfg.dow??5)+7)%7,last=add(t,-back);
+ if(back===0)return fmt(last);return now<add(last,2)?fmt(last):fmt(add(last,7))}
+// 자동 배분: 고정(pin)은 그대로 → ★사람을 ★칸에 한 명씩 → 남은 ★사람도 ★칸(없으면 적은 칸) → 나머지는 사람이 적은 칸부터
+// keys 칸 목록, stars ★칸, pool 참여자 키 목록(순서 유지), aces ★사람, pinned {칸:[키]} → {칸:[키]}
+export function rcAuto(keys,stars,pool,aces,pinned){const out={},used=new Set(),K=(keys||[]).slice(),SK=K.filter(k=>(stars||[]).includes(k)),A=new Set(aces||[]),P=pool||[];
+ K.forEach(k=>{out[k]=((pinned||{})[k]||[]).filter(u=>P.includes(u)&&!used.has(u));out[k].forEach(u=>used.add(u))});
+ const free=P.filter(u=>!used.has(u)),fa=free.filter(u=>A.has(u)),fo=free.filter(u=>!A.has(u));
+ const fewest=L=>L.reduce((b,k)=>b===null||out[k].length<out[b].length?k:b,null),noAce=k=>!out[k].some(u=>A.has(u)),left=[];
+ for(const u of fa){const L=SK.filter(noAce),k=fewest(L);if(k===null)left.push(u);else out[k].push(u)}
+ for(const u of left){const k=fewest(SK.length?SK:K);if(k!==null)out[k].push(u)}
+ for(const u of fo){const k=fewest(K);if(k!==null)out[k].push(u)}
+ return out}
+// 칸 상태: 오픈 전 "plan", 확보 "ok", 실패 "no", 대기 "wait", 담당 없음 "none"
+export function rcCell(asg,res,k,opened){const A=(asg&&asg[k])||[],R=res||{},ok=Object.entries(R).filter(([,v])=>v&&v.k===k&&v.r==="ok").map(([u])=>u);
+ if(!opened)return{st:A.length?"plan":"none",ok:[],wait:A};if(ok.length)return{st:"ok",ok,wait:[]};if(!A.length)return{st:"none",ok:[],wait:[]};
+ const wait=A.filter(u=>!R[u]||!R[u].r);return{st:wait.length?"wait":"no",ok:[],wait}}

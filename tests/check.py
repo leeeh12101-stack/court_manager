@@ -19,7 +19,7 @@ def run(cmd):
     return r.returncode, (r.stdout + r.stderr).strip()
 
 # 1. 문법
-for f in ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "rest-core.js", "sw.js"]:
+for f in ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "race.js", "rest-core.js", "sw.js"]:
     # .js 그대로는 ES 모듈 문법 오류를 놓칠 수 있어 .mjs 사본으로 검사
     tmp = os.path.join(tempfile.mkdtemp(), os.path.basename(f) + (".mjs" if f != "sw.js" else ""))
     shutil.copy(f, tmp)
@@ -38,12 +38,12 @@ tsc = shutil.which("tsc") or next(iter(glob.glob("/home/*/.npm-global/lib/node_m
                                           glob.glob("/usr/lib/node_modules/typescript/lib/tsc.js")), None)
 if tsc:
     d = tempfile.mkdtemp()
-    for f in ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "rest-core.js"]:
+    for f in ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "race.js", "rest-core.js"]:
         shutil.copy(f, d)
     open(os.path.join(d, "firebase-config.js"), "w").write('export const firebaseConfig={};export const appCheckKey="";export const devEmail="";\n')
     json.dump({"compilerOptions": {"allowJs": True, "checkJs": True, "noEmit": True, "target": "es2022", "module": "es2022",
                "moduleResolution": "bundler", "lib": ["es2022", "dom", "dom.iterable"], "strict": False, "skipLibCheck": True},
-               "files": ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "rest-core.js"]}, open(os.path.join(d, "tsconfig.json"), "w"))
+               "files": ["app.js", "core.js", "ft.js", "ft-core.js", "ft-data.js", "race.js", "rest-core.js"]}, open(os.path.join(d, "tsconfig.json"), "w"))
     cmd = ["node", tsc, "-p", os.path.join(d, "tsconfig.json")] if tsc.endswith(".js") else [tsc, "-p", os.path.join(d, "tsconfig.json")]
     _, o = run(cmd)
     errs = [l for l in o.splitlines() if re.search(r"TS(2304|2552|2451|2300|1\d{3})\b", l)]
@@ -90,6 +90,11 @@ fa = objkeys(fj, "const FA = {"); fv = objkeys(fj, "const FV = {"); fb = objkeys
 keys += fa
 ftags = re.findall(r'<(?:span|div|button|b|details|summary|input)[^<>]*?>', fj)
 clash += [t[:80] for t in ftags if "data-a=" in t and any(re.search(r"\bdata-%s=" % a, t) for a in branch)]
+# 코트 예약전(race.js)도 함께
+rj = open("race.js").read()
+ra = objkeys(rj, "const CA = {"); rv = objkeys(rj, "const CV = {"); rb = objkeys(rj, "const CB = {")
+keys += ra; fv += rv; fb += rb; fj += "\n" + rj
+clash += [t[:80] for t in re.findall(r'<(?:span|div|button|b|details|summary|input)[^<>]*?>', rj) if "data-a=" in t and any(re.search(r"\bdata-%s=" % a, t) for a in branch)]
 refs = set(re.findall(r'data-a="([A-Za-z_]\w*)"', js + fj))
 missing = sorted(r for r in refs if r not in keys); dups = sorted({k for k in keys if keys.count(k) > 1})
 v = js.index("const V={"); vk = set(re.findall(r"\n(\w+):\(\)=>", js[v:js.index("const A={")]))

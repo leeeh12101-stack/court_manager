@@ -38,6 +38,7 @@ service cloud.firestore {
         || (resource.data.get('status', 'open') == 'open' && can(c, 'stats', 'admin') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statsOff','rankShow']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'meeting', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mtgOverride','mdays','sched']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'notice', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notice']))
+        || (resource.data.get('status', 'open') == 'open' && can(c, 'race', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['race']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'result', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gOk']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'draw', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dprio']) && request.resource.data.dprio is list && request.resource.data.dprio.size() <= 8);
       allow delete: if closedPrimary(c);
@@ -144,6 +145,19 @@ service cloud.firestore {
     // 보내기·고치기는 본인만, 대진이 확정되기 전(sessions 문서에 rounds 없음)까지. 담당자는 확인 표시(seen)만 바꿈.
     function dnWriter(c, d) { return exists(/databases/$(db)/documents/sessions/$(c + '_' + d)) && get(/databases/$(db)/documents/sessions/$(c + '_' + d)).data.get('drawWriterId', '') == me(); }
     function dnOpenDraw(c, d) { return !exists(/databases/$(db)/documents/sessions/$(c + '_' + d)) || !get(/databases/$(db)/documents/sessions/$(c + '_' + d)).data.keys().hasAny(['rounds']); }
+    // 코트 예약전(1107-27): id = 클럽_오픈날짜. 회원은 내 참여(join)·내 결과(res)만, 예약전 권한자는 전부
+    match /courtRaces/{r} {
+      allow get: if isActive(r.split('_')[0]);
+      allow create: if isActive(request.resource.data.clubId) && r == request.resource.data.clubId + '_' + request.resource.data.open
+        && (can(request.resource.data.clubId, 'race', 'staff')
+          || (request.resource.data.get('asg', {}).size() == 0 && request.resource.data.get('res', {}).size() == 0 && request.resource.data.get('join', {}).keys().hasOnly([me()])));
+      allow update: if isActive(resource.data.clubId) && request.resource.data.clubId == resource.data.clubId && request.resource.data.open == resource.data.open
+        && (can(resource.data.clubId, 'race', 'staff')
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['join', 'res', 'updatedAt'])
+            && request.resource.data.get('join', {}).diff(resource.data.get('join', {})).affectedKeys().hasOnly([me()])
+            && request.resource.data.get('res', {}).diff(resource.data.get('res', {})).affectedKeys().hasOnly([me()])));
+      allow delete: if can(resource.data.clubId, 'race', 'staff');
+    }
     match /drawNotes/{n} {
       allow get: if isActive(n.split('_')[0]) && (n.split('_')[2] == me() || can(n.split('_')[0], 'draw', 'staff') || dnWriter(n.split('_')[0], n.split('_')[1]));
       allow list: if isActive(resource.data.clubId) && (resource.data.uid == me() || can(resource.data.clubId, 'draw', 'staff') || dnWriter(resource.data.clubId, resource.data.date));
