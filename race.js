@@ -113,7 +113,7 @@ export function crInstall(X) {
   const nd = () => staff() && !seen() && !on();   // 아래 탭 '설정' 점
   const ncSeen = () => { try { return !!localStorage.getItem("cm_crnc") } catch (e) { return true } };
   const newCard = () => nd() && !ncSeen() ? `<div class="card crnc"><span>✨ <b>새 기능 · ${NM}</b></span><button class="sm" data-a="crSetOpen">보러 가기</button><span class="crncx" data-a="crNcX" aria-label="닫기">✕</span></div>` : "";
-  const setRow = () => staff() ? `<div class="card tap row${seen() || on() ? "" : " crnewc"}" data-a="crSetOpen" style="padding:13px 14px"><b>${NM}</b>${seen() || on() ? "" : '<span class="crnew">NEW</span>'}<span class="sub" style="margin-left:auto">${on() ? "켜짐" : "꺼짐"} ›</span></div>` : "";
+  const setRow = () => staff() ? `<div class="sgr sgt" data-a="crSetOpen"><b>${NM}${seen() || on() ? "" : '<span class="crnew">NEW</span>'}</b><span class="sv">${on() ? "켜짐" : "꺼짐"}</span></div>` : ""
 
   // ---------- 결과(배정) 표
   function table(d, opened) {
