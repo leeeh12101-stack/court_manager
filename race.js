@@ -108,7 +108,9 @@ export function crInstall(X) {
     return `<div class="card tap crcard" data-a="crOpen"><div class="row"><b>${NM}</b><span class="sub" style="margin-left:auto">${c.rep ? "매주 " + X.DOW[c.dow ?? 5] : md(k.open)} ${esc(k.at)} 오픈 · ${md(k.play)} 코트</span></div>${st}</div>${S.screen === "clubHome" ? sheets() : ""}`;
   }
   // 설정 탭 줄
-  const setRow = () => staff() ? `<div class="card tap row" data-a="crSetOpen" style="padding:13px 14px"><b>${NM}</b><span class="sub" style="margin-left:auto">${on() ? "켜짐" : "꺼짐"} ›</span></div>` : "";
+  // 운영진 새 기능 표시(1107-32): 설정을 한 번 열어 보기 전까지 NEW
+  const seen = () => { try { return !!localStorage.getItem("cm_crnew") } catch (e) { return true } };
+  const setRow = () => staff() ? `<div class="card tap row${seen() || on() ? "" : " crnewc"}" data-a="crSetOpen" style="padding:13px 14px"><b>${NM}</b>${seen() || on() ? "" : '<span class="crnew">NEW</span>'}<span class="sub" style="margin-left:auto">${on() ? "켜짐" : "꺼짐"} ›</span></div>` : "";
 
   // ---------- 결과(배정) 표
   function table(d, opened) {
@@ -344,7 +346,7 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
     },
     // 설정
     crSetOpen() {
-      if (!staff()) return; const c = cfg() || {};
+      if (!staff()) return; const c = cfg() || {}; try { localStorage.setItem("cm_crnew", "1") } catch (e) { }
       S.crf = { on: c.on === undefined ? 1 : c.on ? 1 : 0, rep: c.rep === undefined ? 1 : c.rep ? 1 : 0, dow: c.dow ?? 5, od: c.od || "", at: c.at || "09:00", plus: c.plus ?? 7, cn: [...(c.cn || rcGrow([], 8))], courts: [...(c.courts || [])], unit: c.unit || 1, rg: (c.rg && c.rg.length ? c.rg : rcMerge(c.slots || [])).map(x => [x[0], x[1]]), al: [...(c.al || [5, 1])], url: c.url || "" };
       if (!S.crf.rg.length) S.crf.rg = [[10, 12]]; S.crf.oid = [...S.crf.cn];   // oid: 코트마다 원래 이름(새로 넣은 코트는 null) → 저장 때 이번 회차 담당 칸 이름도 같이 바꿈
       go("raceSet");

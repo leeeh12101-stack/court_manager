@@ -35,7 +35,7 @@ const TESTB=1,TWA=(()=>{try{if(String(document.referrer).startsWith("android-app
  tpOn=()=>TESTB&&TWA&&!S.tpSeen&&S.user&&["mode","clubs","clubHome","personal"].includes(S.screen)&&!S.pv&&!S.pvU&&(()=>{try{return Date.now()>(+localStorage.getItem("cm_tp")||0)}catch(e){return true}})(),
  tpSheet=()=>`<div class="sh" data-a="tpClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">테스트에 참여해 주셔서 고마워요</h3><button class="link" data-a="tpClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">지금은 비공개 테스트 기간이에요. 아직 안 써 본 기능이 있다면 한 번씩 눌러 봐 주세요.</div><div class="list">${[["오늘 탭","참석 체크 · 대진표 보기"],["경기 탭","결과 입력 · 기록 보기"],["통계 · 순위","전적과 배지 확인"],["주차권 · 공지","신청하고 확인하기"]].map(([a,b])=>`<div class="li"><span class="nm">${a}</span><span class="sub">${b}</span></div>`).join("")}</div><div class="sub" style="margin:12px 2px">불편하거나 바라는 점이 있으면 <b>의견 보내기</b>로 알려 주세요. 개발자가 확인해서 업데이트에 반영하고, 반영하면 답변으로 알려 드려요.</div><div class="bar"><button data-a="tpFb">의견 보내기</button></div></div></div>`,
  tsbSheet=()=>`<div class="sh" data-a="tsbClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">플레이 스토어 앱으로 옮기기</h3><button class="link" data-a="tsbClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">클럽과 기록은 그대로예요. 앱에서 같은 구글 계정으로 로그인하면 돼요.</div><div class="list">${[["테스터 그룹 가입","플레이 스토어와 같은 구글 계정으로","https://groups.google.com/g/court-manager","가입"],["테스트 참여","\u2018테스터 되기\u2019를 눌러 주세요","https://play.google.com/apps/testing/io.github.leeeh12101_stack.courtmanager","참여"],["앱 설치","설치한 뒤 앱 아이콘으로 열어 주세요<br>홈 화면의 예전 바로가기는 지워 주세요","https://play.google.com/store/apps/details?id=io.github.leeeh12101_stack.courtmanager","설치"]].map(([t,s,u,b],i)=>`<div class="li noar tsr"><span class="tsn">${i+1}</span><span class="nm"><b>${t}</b><small>${s}</small></span><a class="tsl" href="${u}" target="_blank" rel="noopener">${b}</a></div>`).join("")}</div><div class="sub center" style="margin-top:10px;font-size:12px">이미 테스터라면 3번만 하면 돼요</div><span class="lnk" data-a="tsbApp" style="display:block;text-align:center;margin-top:12px;font-size:13px">이미 플레이 스토어 앱으로 쓰고 있어요</span></div></div>`;
-const APPV="v0.1",BUILD="1107-31",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
+const APPV="v0.1",BUILD="1107-32",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
 let toastT=null;function toast(m,lb,fn){const t=$("#toast");t.innerHTML="";const sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);if(lb){const b=document.createElement("button");b.textContent=lb;b.onclick=()=>{t.style.display="none";fn&&fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",lb?6000:2600)}
 const isDev=()=>!!(CFG.devEmail&&S.user&&S.user.email===CFG.devEmail);
 const NPP={psa:"psb",sa:"sb",qa:"qb"},NPS=["psb","sb","qb"];let npT=null;
@@ -127,19 +127,23 @@ function slowSend(){let x=null;try{x=JSON.parse(localStorage.getItem("cm_slow")|
 const ldSp=()=>LD.on&&[...document.querySelectorAll("#app .spin")].some(x=>!x.closest(".sh"));
 function ldRep(sec,ar){const now=Date.now();LD.rep={stage:LD.st,log:LD.log.slice(-24),pre:LD.pre,rd:LD.rd.slice(-12),re:LD.re,ua:navigator.userAgent.slice(0,200),ver:BUILD,total:sec,hid:Math.round((LD.hid+(LD.hAt?now-LD.hAt:0))/1000),pend:RDR.pending(),to:LD.to,ar:ar?1:0,net:((navigator.connection||{}).effectiveType||"")+(TWA?" · 플레이 앱":" · 브라우저")};try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}
 setInterval(()=>{const sp=ldSp(),now=Date.now();let el=document.getElementById("ldst");
- if(!sp){if(LD.s0&&LD.rep){LD.rep.total=Math.round((now-LD.s0)/1000);try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}LD.s0=0;LD.rep=null;LD.on=0;LD.hid=0;LD.to="";if(el)el.style.display="none";return}
+ // 1107-32: 1초 타이머가 5초 넘게 멈췄다 돌면(아이폰이 화면 꺼짐 등에서 앱을 멈춤) 로딩 중이었으면 그 시간은 백그라운드로
+ const gap=LD.tk&&now-LD.tk>5000&&!(LD.vc>LD.tk)&&LD.s0?now-LD.tk-1000:0;LD.tk=now;if(gap)LD.hid+=gap;
+ if(!sp){if(LD.s0&&LD.rep){LD.rep.total=Math.round((now-LD.s0)/1000);if(gap)LD.rep.hid=Math.round(LD.hid/1000);try{localStorage.setItem("cm_slow",JSON.stringify(LD.rep))}catch(e){}}LD.s0=0;LD.rep=null;LD.on=0;LD.hid=0;LD.to="";if(el)el.style.display="none";return}
  if(!LD.s0)LD.s0=Math.min(now,LD.log.length?now:LD.t0);const sec=Math.round((now-LD.s0)/1000);if(sec<8)return;
  if(!el){el=document.createElement("div");el.id="ldst";el.innerHTML='<span></span><button data-a="ldRe">다시 시도</button>';document.body.appendChild(el)}el.firstChild.textContent=LD.to?"서버 응답이 없어요 · 다시 시도해 주세요":`${LD.st} · ${sec}초`;el.style.display="flex";
  if(sec>=15)ldRep(sec)},1000);
 // 1107-25: 로딩 중에 다른 앱으로 갔다가(5초 이상) 돌아왔는데 읽기가 안 끝났으면 → 멈춘 연결일 수 있어 자동으로 다시 시도(1분에 한 번까지). 백그라운드 시간은 느린 로딩 기록에 따로 남김
-document.addEventListener("visibilitychange",()=>{const now=Date.now();if(document.visibilityState==="hidden"){LD.hAt=now;return}if(!LD.hAt)return;const away=now-LD.hAt;LD.hAt=0;LD.hid+=away;
+document.addEventListener("visibilitychange",()=>{const now=Date.now();LD.vc=now;if(document.visibilityState==="hidden"){LD.hAt=now;return}if(!LD.hAt)return;const away=now-LD.hAt;LD.hAt=0;LD.hid+=away;
  if(!(away>=5000&&ldSp()&&RDR.pending().length))return;let last=0;try{last=+sessionStorage.getItem("cm_ar")||0}catch(e){}if(now-last<60000)return;
  try{sessionStorage.setItem("cm_ar",String(now))}catch(e){}ldRep(LD.s0?Math.round((now-LD.s0)/1000):0,1);location.reload()});
 async function openClubs(){ld("클럽 목록 받는 중");pvEnd();S.memAt=0;S.clubsReady=false;
-  const msP=takeMs(),cc=await cacheGet("clubs");
+  // 1107-32: 서버 읽기(내 클럽 → 클럽 문서)를 먼저 출발시키고, 저장본은 그동안 꺼냄
+  const msP=takeMs(),csP=msP.then(ms=>fdm("클럽 문서","clubs",ms.docs.map(m=>m.data().clubId)).then(cs=>[ms,cs]));csP.catch(()=>{});
+  ld("저장본 꺼내는 중");const cc=await cacheGet("clubs");ld("클럽 목록 받는 중");
   if(cc&&Array.isArray(cc.list)){S.clubs=cc.list;S.clubsReady=true}   // 저장본 먼저(1101-3): 지난번 목록을 바로 보여 주고 아래에서 새로 받아 바꿈
   await go("clubs");
-  const ms=await msP,cs=await fdm("클럽 문서","clubs",ms.docs.map(m=>m.data().clubId)),by={};cs.forEach(c=>{if(c&&c.exists())by[c.id]=c});
+  const [ms,cs]=await csP,by={};cs.forEach(c=>{if(c&&c.exists())by[c.id]=c});
   const list=[];for(const m of ms.docs){const c=by[m.data().clubId];if(c)list.push({id:c.id,role:m.data().role,...c.data()})}
   S.clubs=list;S.clubsReady=true; render();cacheSet("clubs",{list});CR.deep();
 }
@@ -780,7 +784,7 @@ const NEWS=[[
   ["club","대진 의견 보내기","대진을 짜기 전에 모임 카드에서 '이 사람과 2경기 같이 치고 싶어요'처럼 담당자에게 의견을 보낼 수 있어요"],
   ["park","주차권 자동 나눠 주기","주차권 창이나 대진 확정 때 '자동 나눠 주기'를 누르면 필요하다고 먼저 응답한 순서대로 바로 나눠 줘요"],
   ["all","개발자에게 의견 보내기","앱 의견은 '개발자에게 의견 보내기'로 보내 주세요. 클럽 운영진에게는 전달되지 않아요"]],[
-   ["race","코트 잡기","설정 탭 › 코트 잡기를 켜면 선착순 코트 예약을 담당 배정·알람·결과 표로 함께할 수 있어요"]]];
+   ["race","새 기능 · 코트 잡기","선착순 코트 예약을 클럽이 함께해요. 설정 탭의 '코트 잡기'(NEW 표시)에서 켜면 담당 배정·오픈 알람·결과 표를 쓸 수 있어요"]]];
 const TIPMAX=10,tipSv=()=>(S.profile&&S.profile.tipSv)||[],tipOn=id=>tipSv().includes(id),tipChip=t=>`<span class="qk">${esc(t.c)}</span>`;
 function tipCard(){if(S.profile&&S.profile.tipOff)return"";const t=tipToday();return `<div class="qc"><div class="ql">오늘의 테니스 팁 ${tipChip(t)}</div><div class="qt">${esc(t.t)}</div>${t.a?`<div class="qa">${esc(t.a)}</div>`:""}<span class="qlk" data-a="tipOpen">팁 보관함${tipSv().length?` · ${tipSv().length}`:""} ›</span><button class="qh${tipOn(t.id)?" on":""}" data-a="tipTog" data-id="${t.id}" aria-label="팁 저장">${tipOn(t.id)?"♥":"♡"}</button></div>`}
 // 1021-1 사용법 투어: 화면에 들어갈 때 처음 보는 단계만(단계별 기록 users.tour). 대상이 화면에 있어야 보임 → 권한이 생기면 새 단계만 뜸
@@ -1040,7 +1044,8 @@ async function syncQ(key,coll,full,delta,keep){const now=Date.now(),c=(await IDB
   await IDB.set(key,c)}catch(e){console.warn(e)}
  return Object.values(c.docs)}
 // 저장본(1101-3): 클럽 목록·클럽 화면 자료를 폰(IDB)에 남겨 두었다가 다음에 바로 보여 줌. 시간값은 포장해서 저장하고 꺼낼 때 되돌림
-const cacheGet=async k=>{try{if(!S.user)return null;const v=await IDB.get(`${S.user.uid}_c_${k}`);return v&&v.v&&Date.now()-v.at<14*864e5?unpackTs(v.v,mkTs):null}catch(e){return null}};
+// 1107-32: 저장본(IDB)은 1.5초까지만 기다림(아이폰 사파리에서 가끔 응답 없음) → 넘으면 건너뛰고 로딩 기록에 남김
+const cacheGet=async k=>{try{if(!S.user)return null;let to=0;const v=await Promise.race([IDB.get(`${S.user.uid}_c_${k}`),new Promise(r=>setTimeout(()=>{to=1;r(null)},1500))]);if(to){LD.log.push([`저장본 응답 없음(${k})`,Math.round((Date.now()-LD.t0)/100)/10]);return null}return v&&v.v&&Date.now()-v.at<14*864e5?unpackTs(v.v,mkTs):null}catch(e){return null}};
 const cacheSet=(k,v)=>{try{if(S.user&&!S.pv&&!S.pvU)IDB.set(`${S.user.uid}_c_${k}`,{at:Date.now(),v:packTs(v)})}catch(e){}};
 const idbDocs=async k=>{const c=await IDB.get(k);return c&&c.docs?Object.values(c.docs):[]};
 function pkFill(){if(S.pv||!can("result"))return;const miss=S.games.filter(g=>!g.pk&&g.t1&&g.t2).slice(0,200);if(!miss.length)return;const b=writeBatch(db);miss.forEach(g=>b.update(doc(db,"games",g._id||g.id),{pk:[...g.t1,...g.t2].map(p=>p.k),updatedAt:serverTimestamp()}));b.commit().catch(()=>{})}

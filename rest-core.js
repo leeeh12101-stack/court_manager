@@ -131,6 +131,7 @@ export function makeReader(o) {
   const rGet = async (coll, id) => { try { return docSnap(await call(`/${coll}/${encodeURIComponent(id)}`, null, "GET"), o.mkTs) } catch (e) { if (e && e.status === 404) return missSnap(id); throw e } };
   const rQuery = async (coll, fl) => parseRunQuery(await call(":runQuery", fsQuery(coll, fl)), o.mkTs);
   const rBatch = async (coll, ids) => parseBatchGet(await call(":batchGet", { documents: ids.map(id => `${base}/${coll}/${id}`) }), ids, o.mkTs);
+  // 1107-32: 네트워크 오류(Failed to fetch)는 한 번이면 이번 접속은 기본 방식(SDK)으로(bad≥3)
   function hedge(label, rf, sf) {
     const t0 = Date.now(), rec = v => { if (o.rec) o.rec(label, Date.now() - t0, v) };
     if (!(o.enabled && !(o.busy && o.busy()) && bad < 3)) return sf().then(r => { rec("sdk"); return r });
@@ -140,7 +141,7 @@ export function makeReader(o) {
         fail = e => { if (done) return; done = 1; clearTimeout(tm); no(e) },
         sdk = () => { if (sOn) return; sOn = 1; clearTimeout(tm); sf().then(r => fin("sdk", r), e => { sDead = 1; se = e; if (rDead) fail(e) }) };
       tm = setTimeout(sdk, hedgeMs);
-      rf().then(r => { bad = 0; fin("rest", r) }, e => { rDead = 1; bad += e instanceof TypeError || (e && e.code === "timeout") ? 2 : 1; if (o.onFail) o.onFail(label, e); if (!sOn) sdk(); else if (sDead) fail(se) });
+      rf().then(r => { bad = 0; fin("rest", r) }, e => { rDead = 1; bad += e instanceof TypeError ? 3 : e && e.code === "timeout" ? 2 : 1; if (o.onFail) o.onFail(label, e); if (!sOn) sdk(); else if (sDead) fail(se) });
     });
   }
   return {

@@ -99,8 +99,8 @@ const mk = (over = {}) => {
   eq("쓰기 진행 중이면 SDK만", [d.data().via, t.recs[0][1]], ["sdk", "sdk"]); }
 { const t = mk({ enabled: false }); const d = await t.rd.fd("a", "clubs", "K");
   eq("꺼져 있으면 SDK만", [d.data().via], ["sdk"]); }
-{ const t = mk({ fetch: async () => { throw new TypeError("net") } }); for (let i = 0; i < 2; i++) await t.rd.fd("a", "clubs", "K");
-  eq("네트워크 오류 2번이면 REST 끔(bad≥3)", t.rd.bad >= 3, true); const before = t.fails.length; await t.rd.fd("a", "clubs", "K");
+{ const t = mk({ fetch: async () => { throw new TypeError("net") } }); for (let i = 0; i < 1; i++) await t.rd.fd("a", "clubs", "K");
+  eq("네트워크 오류 1번이면 REST 끔(bad≥3)", t.rd.bad >= 3, true); const before = t.fails.length; await t.rd.fd("a", "clubs", "K");
   eq("꺼진 뒤엔 REST를 더 안 부름", t.fails.length, before); }
 { const t = mk({ fetch: async () => resp(false, 404, { error: { status: "NOT_FOUND", message: "nf" } }) }); const d = await t.rd.fd("a", "clubs", "K");
   eq("없는 문서(404)는 오류 아님·exists false", [d.exists(), t.fails.length], [false, 0]); }
