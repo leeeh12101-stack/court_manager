@@ -110,6 +110,9 @@ export function crInstall(X) {
   // 설정 탭 줄
   // 운영진 새 기능 표시(1107-32): 설정을 한 번 열어 보기 전까지 NEW
   const seen = () => { try { return !!localStorage.getItem("cm_crnew") } catch (e) { return true } };
+  const nd = () => staff() && !seen() && !on();   // 아래 탭 '설정' 점
+  const ncSeen = () => { try { return !!localStorage.getItem("cm_crnc") } catch (e) { return true } };
+  const newCard = () => nd() && !ncSeen() ? `<div class="card crnc"><span>✨ <b>새 기능 · ${NM}</b></span><button class="sm" data-a="crSetOpen">보러 가기</button><span class="crncx" data-a="crNcX" aria-label="닫기">✕</span></div>` : "";
   const setRow = () => staff() ? `<div class="card tap row${seen() || on() ? "" : " crnewc"}" data-a="crSetOpen" style="padding:13px 14px"><b>${NM}</b>${seen() || on() ? "" : '<span class="crnew">NEW</span>'}<span class="sub" style="margin-left:auto">${on() ? "켜짐" : "꺼짐"} ›</span></div>` : "";
 
   // ---------- 결과(배정) 표
@@ -351,6 +354,7 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
       if (!S.crf.rg.length) S.crf.rg = [[10, 12]]; S.crf.oid = [...S.crf.cn];   // oid: 코트마다 원래 이름(새로 넣은 코트는 null) → 저장 때 이번 회차 담당 칸 이름도 같이 바꿈
       go("raceSet");
     },
+    crNcX() { try { localStorage.setItem("cm_crnc", "1") } catch (e) { } rr() },
     crSetBack() { S.crf = null; S.crNm = null; if (cfg()) go("race"); else X.toClub() },
     crF(el) { syncF(); const F = S.crf; F[el.dataset.cf] = +el.dataset.cv; rr() },
     crCt(el) { syncF(); const F = S.crf, n = el.dataset.cv; F.courts = F.courts.includes(n) ? F.courts.filter(x => x !== n) : F.cn.filter(x => x === n || F.courts.includes(x)); rr() },
@@ -388,5 +392,5 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
     const club = (S.clubs || []).find(x => x.id === c); if (!club) return; try { sessionStorage.removeItem("cm_go_race") } catch (e) { }
     if (!S.cur || S.cur.id !== c) X.openClub(c); go("race"); load(true);
   }
-  return { V: CV, A: CA, BACK: CB, card, setRow, shut, deep };
+  return { V: CV, A: CA, BACK: CB, card, setRow, shut, deep, nd, newCard };
 }
