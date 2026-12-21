@@ -178,3 +178,21 @@ export function rcAuto(keys,stars,pool,aces,pinned){const out={},used=new Set(),
 export function rcCell(asg,res,k,opened){const A=(asg&&asg[k])||[],R=res||{},ok=Object.entries(R).filter(([,v])=>v&&v.k===k&&v.r==="ok").map(([u])=>u);
  if(!opened)return{st:A.length?"plan":"none",ok:[],wait:A};if(ok.length)return{st:"ok",ok,wait:[]};if(!A.length)return{st:"none",ok:[],wait:[]};
  const wait=A.filter(u=>!R[u]||!R[u].r);return{st:wait.length?"wait":"no",ok:[],wait}}
+// ---------- 카톡 캡처로 참석 추가(1107-36): 카톡 이름 ↔ 회원 맞추기
+const KC_SUF=["선생님","회장님","형님","언니","누나","오빠","선배","코치","회장","총무","프로","쌤","샘","님","씨","형"];
+// 비교용: 소문자, 글자(한글·영문·숫자)만
+export function kcNorm(s){return String(s||"").toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]/g,"")}
+// 꼬리말(언니·님 등)과 꾸밈 글자를 뗀 이름(명단에 새로 넣을 때 기본값)
+export function kcClean(s){let t=String(s||"").replace(/[^0-9A-Za-z\uac00-\ud7a3 _.-]/g," ").replace(/\s+/g," ").trim();
+ for(let i=0;i<2;i++){const f=KC_SUF.find(x=>t.endsWith(x)&&t.length>x.length+1);if(f)t=t.slice(0,-f.length).trim()}return t.slice(0,20)}
+// mems=[{k,n}], kmap={카톡이름:회원키} → {k,how:"map"|"same"|"like"} | null (비슷한 이름은 한 명일 때만)
+export function kcMatch(kn,mems,kmap){const L=mems||[],has=k=>L.some(m=>m.k===k);if(kmap&&kmap[kn]&&has(kmap[kn]))return{k:kmap[kn],how:"map"};
+ const a=kcNorm(kn),b=kcNorm(kcClean(kn));if(!a)return null;
+ for(const v of [a,b]){const x=L.filter(m=>kcNorm(m.n)===v);if(x.length===1)return{k:x[0].k,how:"same"}}
+ if(b.length>=2){const x=L.filter(m=>{const n=kcNorm(m.n);return n.length>=2&&(n.includes(b)||b.includes(n))});if(x.length===1)return{k:x[0].k,how:"like"}}
+ return null}
+// 고르기 창 순서: 겹치는 글자가 많은 회원 먼저(같으면 이름순)
+export function kcRank(kn,mems){const b=kcNorm(kcClean(kn)),sc=n=>{const t=kcNorm(n);if(!t||!b)return 0;let s=0;for(const ch of new Set(t))if(b.includes(ch))s++;if(t.includes(b)||b.includes(t))s+=5;return s};
+ return [...(mems||[])].map(m=>({...m,s:sc(m.n)})).sort((x,y)=>y.s-x.s||String(x.n).localeCompare(String(y.n),"ko")).map(({s,...m})=>({...m,hit:s>0}))}
+// 투표 항목 글자 → 상태
+export function kcOpt(t){const s=String(t||"").replace(/\s/g,"");if(/놀참|놀러|친목|구경|안치|노게임/.test(s))return"np";if(/불참|못|안가|미참|결석|x$/i.test(s))return"out";if(/참석|참가|가요|갑니다|^o$|^ㅇ/i.test(s))return"in";return""}

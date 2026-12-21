@@ -298,5 +298,20 @@ eq("예약전: 칸 상태 확보", C.rcCell({ k: ["a","b"] }, { b: { k: "k", r: 
 eq("예약전: 칸 상태 대기", C.rcCell({ k: ["a","b"] }, { b: { k: "k", r: "no" } }, "k", true), { st: "wait", ok: [], wait: ["a"] });
 eq("예약전: 칸 상태 실패", C.rcCell({ k: ["a"] }, { a: { k: "k", r: "no" } }, "k", true).st, "no");
 
+// ---------- 카톡 캡처(1107-36)
+const KM=[{k:"u1",n:"김효진"},{k:"u2",n:"박민경"},{k:"o:a",n:"김유정"},{k:"u4",n:"고은지"},{k:"u5",n:"이은현"},{k:"u6",n:"김지형"}];
+eq("카톡: 꼬리말 떼기", C.kcClean("김효진언니"), "김효진");
+eq("카톡: 짧은 이름은 그대로", C.kcClean("형님"), "형님");
+eq("카톡: 같은 이름", C.kcMatch("고은지", KM, {}), {k:"u4",how:"same"});
+eq("카톡: 언니 떼고 같은 이름", C.kcMatch("김효진언니", KM, {}), {k:"u1",how:"same"});
+eq("카톡: 이름 끝 형은 그대로 맞음", C.kcMatch("김지형", KM, {}), {k:"u6",how:"same"});
+eq("카톡: 비슷한 이름(한 명)", C.kcMatch("유정언니", KM, {}), {k:"o:a",how:"like"});
+eq("카톡: 기억한 짝 먼저", C.kcMatch("Lucia seungeun_J", KM, {"Lucia seungeun_J":"u2"}), {k:"u2",how:"map"});
+eq("카톡: 없는 회원 짝은 무시", C.kcMatch("Lucia", KM, {"Lucia":"zz"}), null);
+eq("카톡: 못 찾음", C.kcMatch("Tatiana", KM, {}), null);
+eq("카톡: 비슷한 이름 여러 명이면 못 찾음", C.kcMatch("김", KM, {}), null);
+eq("카톡: 고르기 순서", C.kcRank("민경이", KM)[0].k, "u2");
+eq("카톡: 투표 항목", ["참석","놀참","불참","못가요","참가"].map(C.kcOpt), ["in","np","out","out","in"]);
+
 console.log(`\n${fail ? "❌" : "✅"} 통과 ${pass} · 실패 ${fail}`);
 if (fail) process.exit(1);

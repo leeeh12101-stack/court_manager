@@ -1,7 +1,7 @@
 # Court Manager 인수인계 문서
 
 > Claude가 GitHub 저장소에 직접 연결돼 있어요. 새 대화에서 "court_manager 저장소에서 …"라고 요청하면 최신 파일을 저장소에서 바로 읽어요.
-> 기준 시점: 2026-11-02 · **BUILD `1107-26`** · 버전 표기 `v0.1`
+> 기준 시점: 2026-12-21 · **BUILD `1107-36`** · 버전 표기 `v0.1`
 > **이 파일만 처음에 읽기.** BUILD별 상세 기록은 `HISTORY.md`(통째로 읽지 말고 검색).
 
 ---
@@ -35,6 +35,7 @@
 | `tests/check.py` | **점검 한 번에 돌리기**: 기본 = 코드 점검(약 5초), `--ui` 화면 점검 추가, `--draw` 대진 점검 추가, `--all` 전부(동시 실행, 약 20초). 통과하면 한 줄, 실패하면 자세히(`-v`는 늘 자세히) |
 | `tests/shot.py` | **360·390 캡처 한 장**: `python3 tests/shot.py 이름 "[data-a=club]" ".nav [data-k=stats]"` (누를 곳 순서대로, `js:코드`·`wait:ms`, `--init "JS"` 가짜 데이터 바꾸기, `--h`·`--full`·`--el 선택자`, **`--cmp` = 마지막 커밋과 바꾼 뒤를 위아래로**). 가로 넘침 자동 검사. 결과 `tests/out/이름.png`(git 제외) |
 | `tests/smoke/h.py` | 점검 공통: 앱 서버·가짜 Firebase 연결·`idle()`(고정 대기 대신 로딩 원 없고 화면 변화가 0.25초 멈추면 진행) |
+| `tests/smoke/kcap.py` | **카톡 캡처 점검**(1107-36, `--ui`에 포함): AI 결과 대신 `__cm.kcBuild`로 확인 화면 → 명단 추가·바꾸기·반영·페어·kmap 확인 |
 | `tests/smoke/` | **화면 점검**(가짜 Firebase로 앱을 띄워 클릭, 10가지 상황): `python3 tests/smoke/smoke.py` (Playwright 필요). 대진 점검은 따로 `draw.py`(사람별 출전·페어 장면 + 무작위 설정 400개, `DRAW_N`으로 개수 조절). app.js 끝의 `globalThis.__cm`은 가짜 Firebase(`__DB`)일 때만 생김 |
 
 ## 3. 작업 규칙 (꼭 지킬 것)
@@ -67,6 +68,7 @@
 - 쓰기 함수 `setDoc/updateDoc/deleteDoc/writeBatch`는 **감싼 버전**(회원 화면 미리보기 중 저장 차단 + 회원 명단 캐시 무효화).
 - 폰 저장소 `IDB`는 3초 안에 안 열리거나 읽기·쓰기가 4초 넘으면(iOS IndexedDB 멈춤 대비) 그 실행 동안 저장 없이 서버에서 바로 받음(1012-9·1026-2). 사파리·iOS는 로그인 저장도 localStorage만(`SAFARI`, 1026-2). 느린 로딩은 받은 의견에 '느린 로딩(자동)'으로 쌓임(단계별 초). 개인 설정 클럽 동기화 줄에 가져온 경기 수·꺼짐 표시.
 - 회원 명단 2분 캐시 `memQ()`, 경기·출석·개인 기록은 **폰 저장 + 바뀐 것만 받기** `syncQ()`(IndexedDB, 30일 전체 갱신을 키별로 분산).
+- **카톡 캡처 참석(1107-36)**: `clubs.kmap{카톡이름:회원키}`, 참석 문서 `kp`(페어 요청 → 대진 고정 페어 `kpFill`). 화면 `kcap`, 상태 `S.kc`·`S.kcw`.
 - **삭제는 삭제 표시**(`deleted:true` + `updatedAt`). 저장·수정 시 **`updatedAt` 필수**(바뀐 것만 받기 때문).
 
 ### 꼭 기억할 주의 (자세한 건 HISTORY.md 검색)

@@ -40,6 +40,8 @@ service cloud.firestore {
         || (resource.data.get('status', 'open') == 'open' && can(c, 'notice', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notice']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'race', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['race']))
         || (resource.data.get('status', 'open') == 'open' && can(c, 'result', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gOk']))
+        // 카톡 캡처: 카톡 이름 → 회원 짝 기억(1107-36)
+        || (resource.data.get('status', 'open') == 'open' && can(c, 'guest', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kmap']) && request.resource.data.kmap is map && request.resource.data.kmap.size() <= 400)
         || (resource.data.get('status', 'open') == 'open' && can(c, 'draw', 'staff') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dprio']) && request.resource.data.dprio is list && request.resource.data.dprio.size() <= 8);
       allow delete: if closedPrimary(c);
     }
