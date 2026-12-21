@@ -20,6 +20,11 @@ with sync_playwright() as p:
     pg.locator("[data-a=club]").first.click(); idle(pg)
     r = pg.evaluate("""(j)=>{const {S,kcBuild,render}=__cm;S.screen="guest";render();const d=S.parts[0].date;S.kc=kcBuild(j,d,2);S.screen="kcap";render();
       return S.kc.rows.map(r=>[r.kn,r.k,r.s,r.st||"",!!r.g,!!r.on])}""", J)
+    # AI 답 모양이 달라도(항목별 이름 목록·문자열 게스트·객체 페어) 읽히는지(1107-37)
+    r2 = pg.evaluate("""()=>{const {S,kcBuild}=__cm;const K=kcBuild({votes:{"참석":["김민지언니","박서연"],"불참":["이수진"]},guests:["공슬기","송혜영(후보)"],pairs:[{a:"김민지",b:"박서연"}]},S.parts[0].date,1);
+      return [K.rows.map(r=>[r.kn,r.s,!!r.g,!!r.on]),K.pairs.length]}""")
+    if r2[0][:3] != [["김민지언니","in",False,True],["박서연","in",False,True],["이수진","out",False,True]] or r2[1] != 1 or not any(x[0]=="공슬기" and x[3] for x in r2[0]) or not any(x[2] and not x[3] for x in r2[0]):
+        bad.append(f"다른 모양의 AI 답을 못 읽어요: {r2}")
     want = {"김민지언니": "u2", "Lucia seungeun_J": None, "정하늘": "o:oa2", "이수진": "u3", "최지현": "o:oa1", "박서연": "u4"}
     for kn, k in want.items():
         x = next((y for y in r if y[0] == kn), None)
