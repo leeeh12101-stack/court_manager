@@ -129,7 +129,7 @@ service cloud.firestore {
       allow get: if authed() && (u.matches(me() + '_.*') || isActive(u.split('_')[0]));
       allow create, update: if authed() && request.resource.data.date is string && u == request.resource.data.ownerId + '_' + request.resource.data.date && (
         (request.resource.data.kind == 'user' && request.resource.data.ownerId == me() && request.resource.data.count <= 2)
-        || (request.resource.data.kind == 'club' && can(request.resource.data.ownerId, 'result', 'staff') && request.resource.data.count <= 5));
+        || (request.resource.data.kind == 'club' && (can(request.resource.data.ownerId, 'result', 'staff') || can(request.resource.data.ownerId, 'guest', 'staff') || can(request.resource.data.ownerId, 'members', 'admin')) && request.resource.data.count <= 5));
     }
 
     match /aiDrawUsage/{u} {
