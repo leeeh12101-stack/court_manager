@@ -141,6 +141,8 @@ export const phPos=a=>{if(!Array.isArray(a))return 2;const v=[0,1].map(i=>/포|^
 // 칸 이름: "시작-끝_코트" (예: "19-21_2"). 시간은 정수 시(0~24)
 export const rcKey=(s,e,c)=>`${s}-${e}_${c}`;
 export const rcKeys=(slots,courts)=>{const o=[];(slots||[]).forEach(([s,e])=>(courts||[]).forEach(c=>o.push(rcKey(s,e,c))));return o};
+// 표에 없는 칸만 '기타'(1107-39): [{w,s,e,c}]
+export const rcEtc=(res,keys)=>{const K=new Set(keys||[]),o=[];Object.entries(res||{}).forEach(([w,v])=>((v&&v.x)||[]).forEach(y=>{if(!K.has(rcKey(y.s,y.e,y.c)))o.push({w,s:y.s,e:y.e,c:y.c})}));return o};
 // 시간대 칩 누르기: 시작 h부터 unit시간 슬롯 추가(다음 슬롯과 겹치면 그 앞까지). 이미 슬롯 안이면 null
 export function rcAddSlot(slots,h,unit){const L=(slots||[]).map(x=>[x[0],x[1]]).sort((a,b)=>a[0]-b[0]);if(L.some(([s,e])=>h>=s&&h<e))return null;const nx=L.find(([s])=>s>h),e=Math.min(h+(unit||1),24,nx?nx[0]:24);if(e<=h)return null;return [...L,[h,e]].sort((a,b)=>a[0]-b[0])}
 // 시간대 범위 [[시작,끝]…]를 단위(1·2시간)로 나누기 — 딱 안 나눠지면 마지막 칸만 짧게, 겹치는 범위는 앞 것 우선(1107-30)
@@ -175,7 +177,8 @@ export function rcAuto(keys,stars,pool,aces,pinned){const out={},used=new Set(),
  for(const u of fo){const k=fewest(K);if(k!==null)out[k].push(u)}
  return out}
 // 칸 상태: 오픈 전 "plan", 확보 "ok", 실패 "no", 대기 "wait", 담당 없음 "none"
-export function rcCell(asg,res,k,opened){const A=(asg&&asg[k])||[],R=res||{},ok=Object.entries(R).filter(([,v])=>v&&v.k===k&&v.r==="ok").map(([u])=>u);
+// 1107-39: '다른 코트도 잡았어요'(v.x)로 알린 칸이 표 안의 칸이면 그 칸 확보로 셈
+export function rcCell(asg,res,k,opened){const A=(asg&&asg[k])||[],R=res||{},ok=Object.entries(R).filter(([,v])=>v&&((v.k===k&&v.r==="ok")||(v.x||[]).some(y=>rcKey(y.s,y.e,y.c)===k))).map(([u])=>u);
  if(!opened)return{st:A.length?"plan":"none",ok:[],wait:A};if(ok.length)return{st:"ok",ok,wait:[]};if(!A.length)return{st:"none",ok:[],wait:[]};
  const wait=A.filter(u=>!R[u]||!R[u].r);return{st:wait.length?"wait":"no",ok:[],wait}}
 // ---------- 카톡 캡처로 참석 추가(1107-36): 카톡 이름 ↔ 회원 맞추기

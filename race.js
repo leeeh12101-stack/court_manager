@@ -2,7 +2,7 @@
 // app.js에서 crInstall(도구)로 연결. 계산은 core.js(rc*), 설정은 clubs.race, 회차는 courtRaces/{클럽}_{오픈날짜}
 // 화면: race 코트 잡기 · raceAsg 담당 배정(표에서 칸 누르기) · raceSet 설정
 // 코트는 이름(문자열, "1"·"A"·"실내1"), cn = 전체 코트 이름 순서, courts = 노릴 코트. 시간대는 rg(범위)를 unit으로 나눈 slots
-import { rcKey, rcKeys, rcOpenDay, rcAuto, rcCell, rcSplit, rcMerge, rcCn, rcGrow, rcSwap, ymd, ymdD } from "./core.js";
+import { rcKey, rcKeys, rcEtc, rcOpenDay, rcAuto, rcCell, rcSplit, rcMerge, rcCn, rcGrow, rcSwap, ymd, ymdD } from "./core.js";
 
 export function crInstall(X) {
   const { S, go, esc, toast, pop, ask } = X;
@@ -102,8 +102,8 @@ export function crInstall(X) {
     let st = "";
     if (d) {
       if (!opened) st = mk ? `<div class="crcl"><span>내 담당 <b>${kl(mk)}</b></span><span class="crcd${near ? " big" : ""}" data-crcd="${k.ms}">${cdT(k.ms)}</span></div>` : (d.join || {})[u] ? `<div class="crcl"><span class="sub">참여 중 · 담당을 기다려요</span><span class="crcd" data-crcd="${k.ms}">${cdT(k.ms)}</span></div>` : `<div class="crcl"><span class="sub">참여할 사람을 모으고 있어요</span><span class="lnk">참여하기</span></div>`;
-      else { const K = keysOf().filter(x => ((d.asg || {})[x] || []).length), ok = K.filter(x => rcCell(d.asg, d.res, x, true).st === "ok").length, ex = Object.values(d.res || {}).reduce((n, v) => n + ((v && v.x) || []).length, 0);
-        st = `<div class="crcl"><span>확보 <b>${ok} / ${K.length}</b>칸${ex ? ` · 기타 ${ex}` : ""}</span>${mk && !(d.res || {})[u] && now < k.end ? '<span class="lnk warn">결과를 알려 주세요</span>' : '<span class="sub">결과 보기</span>'}</div>` }
+      else { const K = keysOf().filter(x => ((d.asg || {})[x] || []).length), ok = K.filter(x => rcCell(d.asg, d.res, x, true).st === "ok").length, ex = rcEtc(d.res, keysOf()).length;
+        st = `<div class="crcl"><span>확보 <b>${ok} / ${K.length}</b>칸${ex ? ` · 기타 ${ex}` : ""}</span>${mk && !(d.res || {})[u] && now < k.end && rcCell(d.asg, d.res, mk, true).st !== "ok" ? '<span class="lnk warn">결과를 알려 주세요</span>' : '<span class="sub">결과 보기</span>'}</div>` }
     } else if (R() && R().st === "ok") st = `<div class="crcl"><span class="sub">참여할 사람을 모으고 있어요</span><span class="lnk">참여하기</span></div>`;
     return `<div class="card tap crcard" data-a="crOpen"><div class="row"><b>${NM}</b><span class="sub" style="margin-left:auto">${c.rep ? "매주 " + X.DOW[c.dow ?? 5] : md(k.open)} ${esc(k.at)} 오픈 · ${md(k.play)} 코트</span></div>${st}</div>${S.screen === "clubHome" ? sheets() : ""}`;
   }
@@ -118,7 +118,7 @@ export function crInstall(X) {
   // ---------- 결과(배정) 표
   function table(d, opened) {
     const c = cfg(), cs = c.courts || [], ss = (c.slots || []).slice().sort((a, b) => a[0] - b[0]), res = (d && d.res) || {}, asg = (d && d.asg) || {}, star = (d && d.star) || {};
-    const etc = {}; Object.entries(res).forEach(([w, v]) => ((v && v.x) || []).forEach(x => { (etc[x.s + "-" + x.e] = etc[x.s + "-" + x.e] || []).push({ w, c: x.c }) }));
+    const etc = {}; rcEtc(res, keysOf()).forEach(x => { (etc[x.s + "-" + x.e] = etc[x.s + "-" + x.e] || []).push({ w: x.w, c: x.c }) });
     const nms = L => L.slice(0, 2).map(w => esc(nm(w, d))).join("<br>") + (L.length > 2 ? `<br>외 ${L.length - 2}` : "");
     const cell = k => { const x = rcCell(asg, res, k, opened), lab = { plan: nms(x.wait), none: "–", ok: "확보<br>" + nms(x.ok), no: "실패", wait: "대기" + (x.wait.length ? "<br>" + nms(x.wait) : "") }[x.st];
       return `<td class="crc ${x.st}${!opened && star[k] ? " st" : ""}" data-a="crCell" data-ck="${k}">${lab}</td>` };
@@ -135,8 +135,9 @@ ${opened ? `<div class="crlg"><span class="ok">확보</span><span class="no">실
     if (!on()) return `<div class="cmp">${bk("crBack")}<h1>${NM}</h1><div class="card center" style="padding:24px"><b>아직 켜지 않았어요</b><div class="sub">${adm ? "설정에서 오픈 시각·코트·시간대를 정해 주세요." : "운영진이 설정하면 보여요."}</div>${adm ? '<button data-a="crSetOpen" style="margin-top:12px">설정하기</button>' : ""}</div></div>`;
     const k = cur(); load(); const d = rd(), u = me(), mk = d && myKey(d), now = Date.now(), opened = now >= k.ms, joined = !!(d && (d.join || {})[u]), edit = now < k.end, mr = d && (d.res || {})[u];
     // 내 담당: 한 줄(오픈 전 남은 시간 / 오픈 뒤 결과)
-    const rs = mr && mr.r === "ok" ? '<span class="ok">잡았어요</span>' : mr && mr.r === "no" ? '<span class="no">못 잡았어요</span>' : "";
-    const mine = mk ? `<div class="card crme"><span class="sub">내 담당</span><b>${ks(mk)}</b><span class="crmr">${opened ? `${rs}${edit ? `<span class="lnk${mr ? "" : " warn"}" data-a="crRsOpen">${mr ? "바꾸기" : "결과 알리기"}</span>` : ""}` : `<span class="crcd" data-crcd="${k.ms}">${cdT(k.ms)}</span>${qm("crCd")}`}</span></div>` : "";
+    const oc = mk && opened && !(mr && mr.r) ? rcCell(d.asg, d.res, mk, true) : null, by = oc && oc.st === "ok" ? oc.ok.filter(w => w !== u) : [];
+    const rs = mr && mr.r === "ok" ? '<span class="ok">잡았어요</span>' : mr && mr.r === "no" ? '<span class="no">못 잡았어요</span>' : by.length ? `<span class="ok">${esc(by.map(w => nm(w, d)).join(", "))}님이 잡았어요</span>` : "";
+    const mine = mk ? `<div class="card crme"><span class="sub">내 담당</span><b>${ks(mk)}</b><span class="crmr">${opened ? `${rs}${edit ? `<span class="lnk${mr || by.length ? "" : " warn"}" data-a="crRsOpen">${mr || by.length ? "바꾸기" : "결과 알리기"}</span>` : ""}` : `<span class="crcd" data-crcd="${k.ms}">${cdT(k.ms)}</span>${qm("crCd")}`}</span></div>` : "";
     const al = (c.al || [5, 1]).map(a => a + "분").join("·");
     const push = opened || !(joined || mk) ? "" : alOn() ? `<div class="crok"><span>✓ 알람 받는 중 · ${al} 전</span><span class="lnk" data-a="crAlT">끄기</span></div>`
       : `<div class="card crpush"><div class="row"><b>🔔 오픈 전에 알람을 보내드릴게요</b>${qm("crAl")}</div><button data-a="crAlT">알람 받기</button></div>`;
@@ -266,7 +267,8 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
     crCell(el) {
       const d = rd(), k = el.dataset.ck; if (!d || !k) return; const A = (d.asg || {})[k] || [], R0 = d.res || {}, opened = Date.now() >= cur().ms;
       const lines = A.map(w => `${nm(w, d)} · ${!opened ? "담당" : R0[w] && R0[w].k === k ? (R0[w].r === "ok" ? "잡았어요" : R0[w].r === "no" ? "못 잡았어요" : "응답 전") : "응답 전"}`);
-      Object.entries(R0).forEach(([w, v]) => { if (v && v.k === k && v.r === "ok" && !A.includes(w)) lines.push(`${nm(w, d)} · 잡았어요`) });
+      Object.entries(R0).forEach(([w, v]) => { if (!v || A.includes(w)) return; if (v.k === k && v.r === "ok") lines.push(`${nm(w, d)} · 잡았어요`); else if ((v.x || []).some(y => rcKey(y.s, y.e, y.c) === k)) lines.push(`${nm(w, d)} · 잡았어요 (다른 칸 담당)`) });
+      A.forEach((w, i) => { if (opened && !(R0[w] && R0[w].k === k) && rcCell(d.asg, R0, k, true).st === "ok") lines[i] = `${nm(w, d)} · 응답 전 (다른 사람이 잡음)` });
       pop(`${kl(k)}${(d.star || {})[k] ? " · 꼭 잡을 칸" : ""}\n\n${lines.length ? lines.join("\n") : "담당이 없어요"}`);
     },
     crRsOpen() { openRs(); rr() },
@@ -287,18 +289,18 @@ ${pool.length ? `<div class="crgr" style="margin-top:12px">${pool.map(u => `<spa
     async crShare() {
       const d = rd(), k = cur(), c = cfg(); if (!d) return; const cs = c.courts || [], ss = (c.slots || []).slice().sort((a, b) => a[0] - b[0]), L = [];
       ss.forEach(([s, e]) => cs.forEach(x => { const kk = rcKey(s, e, x), z = rcCell(d.asg, d.res, kk, true); if (z.st === "none") return; L.push(`${sl(s, e)}시 ${rcCn(x)} · ${{ ok: "확보 " + z.ok.map(w => nm(w, d)).join(", "), no: "실패", wait: "응답 전" }[z.st]}`) }));
-      Object.entries(d.res || {}).forEach(([w, v]) => ((v && v.x) || []).forEach(y => L.push(`${sl(y.s, y.e)}시 ${rcCn(y.c)} · 확보 ${nm(w, d)} (기타)`)));
+      rcEtc(d.res, keysOf()).forEach(y => L.push(`${sl(y.s, y.e)}시 ${rcCn(y.c)} · 확보 ${nm(y.w, d)} (기타)`));
       share(`[${S.cur.name}] ${md(k.play)} 코트 예약 결과\n${L.join("\n")}`);
     },
     crMtg() {
       const d = rd(), k = cur(); if (!d) return; const got = [];
-      keysOf().forEach(kk => { if (rcCell(d.asg, d.res, kk, true).st === "ok") got.push(pk(kk)) }); Object.values(d.res || {}).forEach(v => ((v && v.x) || []).forEach(y => got.push(y)));
+      keysOf().forEach(kk => { if (rcCell(d.asg, d.res, kk, true).st === "ok") got.push(pk(kk)) }); rcEtc(d.res, keysOf()).forEach(y => got.push(y));
       if (!got.length) return pop("확보한 코트가 아직 없어요.");
       X.newMeeting({ date: ymdD(k.play), start: hh(Math.min(...got.map(g => g.s))) + ":00", end: hh(Math.max(...got.map(g => g.e))) + ":00", courts: new Set(got.map(g => g.c)).size, memo: got.map(g => `${rcCn(g.c)} ${sl(g.s, g.e)}시`).join(", ") });
     },
     async crNotice() {
       const d = rd(), k = cur(); if (!d) return; const got = [];
-      keysOf().forEach(kk => { if (rcCell(d.asg, d.res, kk, true).st === "ok") got.push(pk(kk)) }); Object.values(d.res || {}).forEach(v => ((v && v.x) || []).forEach(y => got.push(y)));
+      keysOf().forEach(kk => { if (rcCell(d.asg, d.res, kk, true).st === "ok") got.push(pk(kk)) }); rcEtc(d.res, keysOf()).forEach(y => got.push(y));
       if (!got.length) return pop("확보한 코트가 아직 없어요.");
       const t = `${md(k.play)} 코트 확보: ${got.map(g => `${rcCn(g.c)} ${sl(g.s, g.e)}시`).join(", ")}`;
       if (!await ask(`공지 맨 위에 올릴까요?\n\n${t}`, "올리기", "취소")) return; await X.noticeSave(t);
