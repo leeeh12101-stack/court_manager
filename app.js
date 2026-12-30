@@ -35,7 +35,7 @@ const TESTB=1,TWA=(()=>{try{if(String(document.referrer).startsWith("android-app
  tpOn=()=>TESTB&&TWA&&!S.tpSeen&&S.user&&["mode","clubs","clubHome","personal"].includes(S.screen)&&!S.pv&&!S.pvU&&(()=>{try{return Date.now()>(+localStorage.getItem("cm_tp")||0)}catch(e){return true}})(),
  tpSheet=()=>`<div class="sh" data-a="tpClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">테스트에 참여해 주셔서 고마워요</h3><button class="link" data-a="tpClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">지금은 비공개 테스트 기간이에요. 아직 안 써 본 기능이 있다면 한 번씩 눌러 봐 주세요.</div><div class="list">${[["오늘 탭","참석 체크 · 대진표 보기"],["경기 탭","결과 입력 · 기록 보기"],["통계 · 순위","전적과 배지 확인"],["주차권 · 공지","신청하고 확인하기"]].map(([a,b])=>`<div class="li"><span class="nm">${a}</span><span class="sub">${b}</span></div>`).join("")}</div><div class="sub" style="margin:12px 2px">불편하거나 바라는 점이 있으면 <b>의견 보내기</b>로 알려 주세요. 개발자가 확인해서 업데이트에 반영하고, 반영하면 답변으로 알려 드려요.</div><div class="bar"><button data-a="tpFb">의견 보내기</button></div></div></div>`,
  tsbSheet=()=>`<div class="sh" data-a="tsbClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">플레이 스토어 앱으로 옮기기</h3><button class="link" data-a="tsbClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">클럽과 기록은 그대로예요. 앱에서 같은 구글 계정으로 로그인하면 돼요.</div><div class="list">${[["테스터 그룹 가입","플레이 스토어와 같은 구글 계정으로","https://groups.google.com/g/court-manager","가입"],["테스트 참여","\u2018테스터 되기\u2019를 눌러 주세요","https://play.google.com/apps/testing/io.github.leeeh12101_stack.courtmanager","참여"],["앱 설치","설치한 뒤 앱 아이콘으로 열어 주세요<br>홈 화면의 예전 바로가기는 지워 주세요","https://play.google.com/store/apps/details?id=io.github.leeeh12101_stack.courtmanager","설치"]].map(([t,s,u,b],i)=>`<div class="li noar tsr"><span class="tsn">${i+1}</span><span class="nm"><b>${t}</b><small>${s}</small></span><a class="tsl" href="${u}" target="_blank" rel="noopener">${b}</a></div>`).join("")}</div><div class="sub center" style="margin-top:10px;font-size:12px">이미 테스터라면 3번만 하면 돼요</div><span class="lnk" data-a="tsbApp" style="display:block;text-align:center;margin-top:12px;font-size:13px">이미 플레이 스토어 앱으로 쓰고 있어요</span></div></div>`;
-const APPV="v0.1",BUILD="1107-41",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
+const APPV="v0.1",BUILD="1107-42",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
 let toastT=null;function toast(m,lb,fn){const t=$("#toast");t.innerHTML="";const sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);if(lb){const b=document.createElement("button");b.textContent=lb;b.onclick=()=>{t.style.display="none";fn&&fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",lb?6000:2600)}
 const isDev=()=>!!(CFG.devEmail&&S.user&&S.user.email===CFG.devEmail);
 const NPP={psa:"psb",sa:"sb",qa:"qb"},NPS=["psb","sb","qb"];let npT=null;
@@ -304,7 +304,7 @@ function cx2(R,full){const o=[],pc={},oc={},pr={},orr={},gc={},K=(a,b)=>a<b?a+"|
  R.forEach(r=>r.games.forEach(g=>{const T=[g.t1,g.t2];T.forEach(t=>{t.forEach(x=>{nm[x.k]=x.n;gc[x.k]=(gc[x.k]||0)+1});if(t.length===2){const k=K(t[0].k,t[1].k);pc[k]=(pc[k]||0)+1;(pr[k]=pr[k]||[]).push(r.n)}});g.t1.forEach(a=>g.t2.forEach(b=>{const k=K(a.k,b.k);oc[k]=(oc[k]||0)+1;(orr[k]=orr[k]||[]).push(r.n)}));
   if(dr.mode==="pos")T.forEach(t=>{if(t.length===2){const a=inf(t[0].k).pos,b=inf(t[1].k).pos;if(a===b&&a!=="either")o.push({c:"pos",i:"🎾",w:nn(t),d:`${r.n}회차 둘 다 ${a==="fore"?"포":"백"}`})}});
   if(tOn&&(dr.tier==="within"||dr.tier==="balance")&&g.t1.length===2&&g.t2.length===2){const tv=x=>inf(x.k).t,all=[...g.t1,...g.t2].map(tv);if(all.every(v=>v!=null)){if(dr.tier==="within"&&Math.max(...all)-Math.min(...all)>=2)o.push({c:"tier",i:"📊",w:`${r.n}회차 ${cLab(g)}`,d:"Tier 차이가 커요"});if(dr.tier==="balance"&&Math.abs(all[0]+all[1]-all[2]-all[3])>=2)o.push({c:"tier",i:"📊",w:`${r.n}회차 ${cLab(g)}`,d:"Tier가 한쪽으로 기울어요"})}}
-  if(dr.gmode==="mixed")T.forEach(t=>{if(t.length!==2)return;const a=inf(t[0].k).g,b=inf(t[1].k).g;if(a&&a===b)o.push({c:"gen",i:"⚥",w:nn(t),d:`${r.n}회차 혼복 아님`})});
+  if(dr.gmode==="mixed"){const gs=[...g.t1,...g.t2].map(x=>inf(x.k).g).filter(Boolean),m=gs.filter(v=>v==="m").length,f=gs.length-m;if(m&&f){if(gs.length===4&&m!==f)o.push({c:"gen",i:"⚥",w:`${r.n}회차 ${cLab(g)}`,d:`남${m}·여${f}이 섞였어요`});else T.forEach(t=>{if(t.length!==2)return;const a=inf(t[0].k).g,b=inf(t[1].k).g;if(a&&a===b)o.push({c:"gen",i:"⚥",w:nn(t),d:`${r.n}회차 혼복 아님`})})}}
   if(dr.gmode==="same"){const gs=[...g.t1,...g.t2].map(x=>inf(x.k).g).filter(Boolean);if(new Set(gs).size>1)o.push({c:"gen",i:"⚥",w:`${r.n}회차 ${cLab(g)}`,d:"남녀가 섞였어요"})}}));
  let B=full?null:R===((S.dr||{}).plan||{}).rounds?null:cx2c(((S.dr||{}).plan||{}).rounds||[]);
  if(full){const ks=Object.keys(nm),fair=m=>{const n=ks.length*(ks.length-1)/2;return Math.max(1,Math.ceil(Object.values(m).reduce((x,y)=>x+y,0)/(n||1)))},mp=fair(pc),mo=fair(oc);B={pc:{},oc:{}};Object.keys(pc).forEach(k=>B.pc[k]=mp);Object.keys(oc).forEach(k=>B.oc[k]=mo)}
@@ -396,6 +396,20 @@ function addRound(R,parts,e,t,n,mode,c){const K=(a,b)=>a<b?a+"|"+b:b+"|"+a,pc={}
  let best=null,bs=1e9;for(let i=0;i<400;i++){const q=shuf(sel),v=sc(q);if(v<bs){bs=v;best=q;if(!v)break}}
  const f=T=>[...T].sort((a,b)=>(a.p==="back")-(b.p==="back")).map(p=>({k:p.k,n:p.n,p:p.p})),games=[];for(let i=0;i<best.length;i+=4)games.push({court:CS.full[i/4]+1,t1:f([best[i],best[i+1]]),t2:f([best[i+2],best[i+3]])});
  return{n,time:fmt(t),games,rest}}
+// 성별 조건이 켜지면 뽑는 단계부터 성별 수를 맞춤(1107-42): 코트마다 혼복(남2·여2, mixed만)·남복(남4)·여복(여4).
+// units=우선순위 순(출전 확정·게임 수 적은 순), 성별 모름(x)은 모자란 쪽을 채움. 코트 수 최대 → 혼복 코트 최대 → 남녀 뛰는 비율이 비슷한 쪽. 못 맞추면 null(예전 방식)
+function gSel(units,nF,isM,mode){const gc=u=>{let m=0,f=0,x=0;u.forEach(p=>p.x==="m"?m++:p.x==="f"?f++:x++);return{m,f,x}},A=units.map(gc),add=(s,a)=>({m:s.m+a.m,f:s.f+a.f,x:s.x+a.x}),Z={m:0,f:0,x:0};
+ const tot=A.reduce(add,Z),mu=A.filter((a,i)=>isM(units[i])).reduce(add,Z);if(!tot.m&&!tot.f)return null;
+ const K=Math.min(nF,Math.floor((tot.m+tot.f+tot.x)/4));
+ for(let k=K;k>=1;k--){const C=[];for(let a=mode==="mixed"?k:0;a>=0;a--)for(let b=0;b<=k-a;b++){const c=k-a-b,M=2*a+4*b,F=2*a+4*c;if(Math.max(0,M-tot.m)+Math.max(0,F-tot.f)>tot.x)continue;if(M<mu.m||F<mu.f||M+F<mu.m+mu.f+mu.x)continue;C.push({a,M,F,r:Math.abs(M/(tot.m+tot.x/2+.5)-F/(tot.f+tot.x/2+.5))})}
+  C.sort((x,y)=>(y.a-x.a)||(x.r-y.r));
+  for(const cp of C){let rM=cp.M,rF=cp.F;const sel=[];
+   for(let i=0;i<units.length&&rM+rF>0;i++){const g=A[i];if(g.m>rM||g.f>rF||g.m+g.f+g.x>rM+rF)continue;let m2=rM-g.m,f2=rF-g.f,x=g.x;
+    // 성별 모름은 남은 자리가 '아는 사람으로 못 채울' 쪽부터
+    const lM=A.slice(i+1).reduce((n,a)=>n+a.m,0),lF=A.slice(i+1).reduce((n,a)=>n+a.f,0);while(x>0){if(m2-lM>0&&(m2-lM>=f2-lF||f2<=0))m2--;else if(f2>0)f2--;else m2--;x--}
+    if(m2<0||f2<0)continue;sel.push(units[i]);rM=m2;rF=f2}
+   if(rM+rF===0&&units.every(u=>!isM(u)||sel.includes(u)))return sel}}
+ return null}
 function buildDraw(parts,c,dr){
  const {iv,st,R}=rinfo(c),E0=eff(c),cts=E0.courts,pl=parts.filter(p=>p.status==="in"&&!p.noPlay).map(p=>({k:key(p),n:dnp(p),p:p.position,s:tmin(p.start),e:tmin(p.end),g:0,c:psN(dr,key(p)),t:(()=>{const m=S.mem.find(x=>mkey(x)===key(p));return m&&m.tierId!=null&&m.tierId!==""?m.tierId:null})(),x:gOf(key(p),p)}));
  const {res}=drawRes(pl,dr,c,1),rIn=(p,q)=>psR(dr,p.k,q)==="in"||!!(res[p.k]&&res[p.k].has(q));
@@ -417,18 +431,18 @@ function buildDraw(parts,c,dr){
   pc0.sort((x,y)=>(x[1]-y[1])||(x[2]-y[2])||Math.random()-.5).forEach(([u])=>{if(used.has(u[0].k)||used.has(u[1].k))return;units.push(u);used.add(u[0].k);used.add(u[1].k)});
   av.forEach(p=>{if(!used.has(p.k))units.push([p])});
   const avg=u=>u.reduce((x,p)=>x+p.g-(rp.has(p.k)?.5:0),0)/u.length,isM=u=>!!u.urg||u.some(p=>must.has(p.k)),mw=u=>isM(u)?(u.urg||u.every(p=>must.has(p.k))?0:1):2;units=shuf(units).sort((x,y)=>(mw(x)-mw(y))||(avg(x)-avg(y)));
-  let sel=[],tot=0;for(const u of units){if(tot+u.length<=nF*4){sel.push(u);tot+=u.length}else if(u.length===2&&isM(u)){const m=u.filter(p=>must.has(p.k));if(tot+m.length<=nF*4){sel.push(m);tot+=m.length}}}
+  let sel=[],tot=0;const gs0=dr.gmode==="mixed"||dr.gmode==="same"?gSel(units,nF,isM,dr.gmode):null;if(gs0){sel=gs0;tot=sel.reduce((n,u)=>n+u.length,0)}else for(const u of units){if(tot+u.length<=nF*4){sel.push(u);tot+=u.length}else if(u.length===2&&isM(u)){const m=u.filter(p=>must.has(p.k));if(tot+m.length<=nF*4){sel.push(m);tot+=m.length}}}
   while(tot%4){const fr=sel.map((u,i)=>[u,i]).filter(([u])=>!isM(u)),s1=fr.filter(([u])=>u.length===1),j=s1.length?s1[s1.length-1][1]:fr.length?fr[fr.length-1][1]:sel.length-1;tot-=sel[j].length;sel.splice(j,1)}
   if(!sel.length){rp=new Set(av.map(p=>p.k));const G=[];bonus(G,av);rounds.push({n:r+1,time:fmt(t),games:G});continue}
   const mk=()=>{const T=[],sg=[];shuf(sel).forEach(u=>u.length===2?T.push({m:[...u],f:1}):sg.push(u[0]));for(let i=0;i<sg.length;i+=2)T.push({m:[sg[i],sg[i+1]],f:0});return shuf(T)};
   const sc=T=>{let x=0;T.forEach(q=>{if(!q.f)x+=(cnt(pc,q.m[0].k,q.m[1].k)+HW*cnt(hp,q.m[0].k,q.m[1].k))*W.pair;if(dr.mode==="pos"&&q.m[0].p===q.m[1].p&&q.m[0].p!=="either")x+=W.pos});
    for(let i=0;i<T.length;i+=2)for(const a of T[i].m)for(const b of T[i+1].m)x+=(cnt(oc,a.k,b.k)+HW*cnt(ho,a.k,b.k))*W.opp;
    if(dr.tier&&dr.tier!=="none"){const mid=((c.tiers||["A","B","C","D"]).length-1)/2,tv=p=>p.t==null?mid:p.t;for(let i=0;i<T.length;i+=2){const A=T[i].m,B=T[i+1].m,v=[...A,...B].map(tv);x+=dr.tier==="within"?(Math.max(...v)-Math.min(...v))*W.tier*1.2:Math.abs(tv(A[0])+tv(A[1])-tv(B[0])-tv(B[1]))*W.tier}}
-   if(dr.gmode==="mixed")for(let i=0;i<T.length;i++){const q=T[i].m;if(q[0].x&&q[1].x&&q[0].x===q[1].x)x+=W.gen}
-   if(dr.gmode==="same")for(let i=0;i<T.length;i+=2){const gs=[...T[i].m,...T[i+1].m].map(p=>p.x).filter(Boolean);if(new Set(gs).size>1)x+=W.gen}
+   if(dr.gmode==="mixed")for(let i=0;i<T.length;i+=2){const P=[...T[i].m,...T[i+1].m],gs=P.map(p=>p.x).filter(Boolean),m=gs.filter(g=>g==="m").length,f=gs.length-m;if(!m||!f)continue;if(gs.length===4&&m!==f)x+=W.gen*3;[T[i].m,T[i+1].m].forEach(q=>{if(q[0].x&&q[1].x&&q[0].x===q[1].x)x+=W.gen})}
+   if(dr.gmode==="same")for(let i=0;i<T.length;i+=2){const gs=[...T[i].m,...T[i+1].m].map(p=>p.x).filter(Boolean),m=gs.filter(g=>g==="m").length,f=gs.length-m;if(m&&f)x+=W.gen*(1+Math.min(m,f))}
    return x};
   let best=mk(),bs=sc(best);
-  for(let i=0;i<400;i++){let T;if(i<80)T=mk();else{T=best.map(q=>({...q,m:[...q.m]}));const a=T[Math.random()*T.length|0],b=T[Math.random()*T.length|0];if(a===b||a.f||b.f)continue;const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;[a.m[x],b.m[y]]=[b.m[y],a.m[x]]}const v=sc(T);if(v<bs){best=T;bs=v}}
+  for(let i=0,I=gs0?900:400;i<I;i++){let T;if(i<80)T=mk();else{T=best.map(q=>({...q,m:[...q.m]}));const a=T[Math.random()*T.length|0],b=T[Math.random()*T.length|0];if(a===b||a.f||b.f)continue;const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;[a.m[x],b.m[y]]=[b.m[y],a.m[x]]}const v=sc(T);if(v<bs){best=T;bs=v}}
   const games=[];for(let i=0;i<best.length;i+=2){const A=best[i].m,B=best[i+1].m,f=q=>q.map(p=>({k:p.k,n:p.n,p:p.p}));games.push({court:(CS.full[i/2]??i/2)+1,t1:f(A),t2:f(B)});
    inc(pc,A[0].k,A[1].k);inc(pc,B[0].k,B[1].k);A.forEach(a=>B.forEach(b=>inc(oc,a.k,b.k)));[...A,...B].forEach(p=>p.g++)}
   games.forEach(g=>[g.t1,g.t2].forEach(t=>dr.pairs.forEach(([a,b])=>{const ks=t.map(p=>p.k);if(ks.includes(a)&&ks.includes(b))fpc[a+'|'+b]=(fpc[a+'|'+b]||0)+1})));
@@ -2395,4 +2409,4 @@ document.addEventListener("touchend",e=>{const s=swS;swS=null;if(!s||!e.changedT
 let pvX=null;document.addEventListener("touchstart",e=>{pvX=S.cpv&&e.target.closest&&e.target.closest("#pvimg")?e.touches[0].clientX:null},{passive:true});document.addEventListener("touchend",e=>{if(pvX==null||!S.cpv)return;const dx=e.changedTouches[0].clientX-pvX;pvX=null;if(Math.abs(dx)<50)return;const L=cpItems(S.cpv.dk,"group"),i=L.findIndex(p=>p.id===S.cpv.id),j=dx<0?i+1:i-1;if(L[j]){S.cpv.id=L[j].id;keepR()}},{passive:true});setTimeout(verChk,4000);
 
 // 화면 점검 전용(가짜 Firebase로 띄웠을 때만): 대진 검사 함수를 tests/smoke/draw.py가 직접 부름
-if(globalThis.__DB)globalThis.__cm={render,ld,S,kcBuild,A:()=>A,buildDraw,psIssues,psViol,psRange,pairMax,nmMatch,key,rtPlan,addRound,rExtra};
+if(globalThis.__DB)globalThis.__cm={render,ld,S,kcBuild,A:()=>A,buildDraw,gSel,psIssues,psViol,psRange,pairMax,nmMatch,key,rtPlan,addRound,rExtra};
