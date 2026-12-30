@@ -81,6 +81,8 @@ service cloud.firestore {
         isAdmin(resource.data.clubId)
         || (can(resource.data.clubId, 'tiers', 'admin') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tierId']))
         || (can(resource.data.clubId, 'members', 'admin') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gender']))
+        // 참석자 추가에서 비어 있는 성별만 채우기(1107-40)
+        || (can(resource.data.clubId, 'guest', 'staff') && resource.data.get('gender', '') == '' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gender']) && request.resource.data.gender in ['m', 'f'])
         || (can(resource.data.clubId, 'members', 'admin') && resource.data.status == 'withdrawn' && request.resource.data.role == 'member' && request.resource.data.status == 'active')
         || (resource.data.uid == me() && request.resource.data.uid == me() && request.resource.data.clubId == resource.data.clubId && (
              (resource.data.status == 'active' && request.resource.data.role == resource.data.role && request.resource.data.get('tierId', null) == resource.data.get('tierId', null))

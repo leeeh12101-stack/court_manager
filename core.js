@@ -132,7 +132,8 @@ export function monthRecap(rows,ym){const st=m=>{const o={g:0,w:0,l:0,d:0};(rows
  const top=Object.entries(C).sort((a,b)=>b[1]-a[1]||N[a[0]].localeCompare(N[b[0]]))[0];
  return{...cur,diff:cur.rate!=null&&prev.rate!=null?cur.rate-prev.rate:null,top:top?{n:N[top[0]],g:top[1]}:null}}
 // 이 클럽에 왔던 게스트: 참석 기록(ap) 중 guest·참석(in)·오늘까지만 → 이름별 마지막 온 날짜, 최근 순
-export function guestRecent(ap,td){const L={};(ap||[]).forEach(p=>{if(!p||!p.guest||p.status!=="in"||!p.date||p.date>td)return;const n=String(p.name||"").trim();if(n&&(!L[n]||p.date>L[n]))L[n]=p.date});return Object.entries(L).map(([n,last])=>({n,last})).sort((a,b)=>b.last.localeCompare(a.last)||(a.n<b.n?-1:a.n>b.n?1:0))}
+// 1107-40: 마지막으로 온 날의 성별도(g, 있을 때만)
+export function guestRecent(ap,td){const L={},G={};(ap||[]).forEach(p=>{if(!p||!p.guest||p.status!=="in"||!p.date||p.date>td)return;const n=String(p.name||"").trim();if(n&&(!L[n]||p.date>=L[n])){if(!L[n]||p.date>L[n]||p.gender)G[n]=p.gender||G[n]||"";L[n]=p.date}});return Object.entries(L).map(([n,last])=>G[n]?{n,last,g:G[n]}:{n,last}).sort((a,b)=>b.last.localeCompare(a.last)||(a.n<b.n?-1:a.n>b.n?1:0))}
 // 며칠 전 표시: 오늘·어제·n일 전(~6일)·n주 전(~29일)·n달 전
 export function agoLab(dk,td){const d=Math.round(dayDiff(dk,td));return d<1?"오늘":d<2?"어제":d<7?`${d}일 전`:d<30?`${Math.floor(d/7)}주 전`:`${Math.floor(d/30)}달 전`}
 // 사진 포/백 표시 → 팀 포지션 번호(0=포·백, 1=백·포, 2=없음). 한 사람만 적혔으면 짝은 반대, 둘이 같으면 없음(1021-11)

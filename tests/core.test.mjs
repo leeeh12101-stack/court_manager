@@ -319,5 +319,7 @@ eq("코트 잡기: 다른 코트 알림이 표 칸이면 확보", C.rcCell(asg,r
 eq("코트 잡기: 내 칸은 그대로 실패", C.rcCell(asg,res,"12-14_4",true).st, "no");
 eq("코트 잡기: 표에 없는 칸만 기타", C.rcEtc(res, C.rcKeys([[12,14],[14,15]],["1","2","3","4","5"])), [{w:"me",s:14,e:15,c:"6"}]);}
 
+eq("게스트: 마지막으로 온 날 성별도", C.guestRecent([{guest:true,status:"in",date:"20261001",name:"가람",gender:"m"},{guest:true,status:"in",date:"20261010",name:"가람",gender:"f"},{guest:true,status:"in",date:"20261011",name:"나래"}],"20261014"), [{n:"나래",last:"20261011"},{n:"가람",last:"20261010",g:"f"}]);
+
 console.log(`\n${fail ? "❌" : "✅"} 통과 ${pass} · 실패 ${fail}`);
 if (fail) process.exit(1);

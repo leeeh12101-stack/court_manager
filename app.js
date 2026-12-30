@@ -35,7 +35,7 @@ const TESTB=1,TWA=(()=>{try{if(String(document.referrer).startsWith("android-app
  tpOn=()=>TESTB&&TWA&&!S.tpSeen&&S.user&&["mode","clubs","clubHome","personal"].includes(S.screen)&&!S.pv&&!S.pvU&&(()=>{try{return Date.now()>(+localStorage.getItem("cm_tp")||0)}catch(e){return true}})(),
  tpSheet=()=>`<div class="sh" data-a="tpClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">테스트에 참여해 주셔서 고마워요</h3><button class="link" data-a="tpClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">지금은 비공개 테스트 기간이에요. 아직 안 써 본 기능이 있다면 한 번씩 눌러 봐 주세요.</div><div class="list">${[["오늘 탭","참석 체크 · 대진표 보기"],["경기 탭","결과 입력 · 기록 보기"],["통계 · 순위","전적과 배지 확인"],["주차권 · 공지","신청하고 확인하기"]].map(([a,b])=>`<div class="li"><span class="nm">${a}</span><span class="sub">${b}</span></div>`).join("")}</div><div class="sub" style="margin:12px 2px">불편하거나 바라는 점이 있으면 <b>의견 보내기</b>로 알려 주세요. 개발자가 확인해서 업데이트에 반영하고, 반영하면 답변으로 알려 드려요.</div><div class="bar"><button data-a="tpFb">의견 보내기</button></div></div></div>`,
  tsbSheet=()=>`<div class="sh" data-a="tsbClose"><div data-keep="1"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">플레이 스토어 앱으로 옮기기</h3><button class="link" data-a="tsbClose" style="margin:0">닫기</button></div><div class="sub" style="margin-bottom:12px">클럽과 기록은 그대로예요. 앱에서 같은 구글 계정으로 로그인하면 돼요.</div><div class="list">${[["테스터 그룹 가입","플레이 스토어와 같은 구글 계정으로","https://groups.google.com/g/court-manager","가입"],["테스트 참여","\u2018테스터 되기\u2019를 눌러 주세요","https://play.google.com/apps/testing/io.github.leeeh12101_stack.courtmanager","참여"],["앱 설치","설치한 뒤 앱 아이콘으로 열어 주세요<br>홈 화면의 예전 바로가기는 지워 주세요","https://play.google.com/store/apps/details?id=io.github.leeeh12101_stack.courtmanager","설치"]].map(([t,s,u,b],i)=>`<div class="li noar tsr"><span class="tsn">${i+1}</span><span class="nm"><b>${t}</b><small>${s}</small></span><a class="tsl" href="${u}" target="_blank" rel="noopener">${b}</a></div>`).join("")}</div><div class="sub center" style="margin-top:10px;font-size:12px">이미 테스터라면 3번만 하면 돼요</div><span class="lnk" data-a="tsbApp" style="display:block;text-align:center;margin-top:12px;font-size:13px">이미 플레이 스토어 앱으로 쓰고 있어요</span></div></div>`;
-const APPV="v0.1",BUILD="1107-39",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
+const APPV="v0.1",BUILD="1107-40",FBT={ux:"불편해요",bug:"오류가 있어요",idea:"이런 기능이 있으면",etc:"기타"},FBS={new:"접수",seen:"확인함",done:"반영함"};
 let toastT=null;function toast(m,lb,fn){const t=$("#toast");t.innerHTML="";const sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);if(lb){const b=document.createElement("button");b.textContent=lb;b.onclick=()=>{t.style.display="none";fn&&fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",lb?6000:2600)}
 const isDev=()=>!!(CFG.devEmail&&S.user&&S.user.email===CFG.devEmail);
 const NPP={psa:"psb",sa:"sb",qa:"qb"},NPS=["psb","sb","qb"];let npT=null;
@@ -322,7 +322,15 @@ const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",choOf=ch=>
 const nmMatch=(q,n)=>{const Q=[...String(q||"").replace(/\s+/g,"").toLowerCase()];if(!Q.length)return true;const T=[...String(n||"").replace(/\s+/g,"").toLowerCase()];for(let i=0;i+Q.length<=T.length;i++)if(Q.every((x,j)=>x===T[i+j]||(CHO.includes(x)&&choOf(T[i+j])===x)))return true;return false};
 const koCmp=(a,b)=>String(a).localeCompare(String(b),"ko");
 // 사람 고르기(1014-7): p={t,items:[{k,n,sub,grp,dim}],sel:[],q,max,go,btn}
-const gsvTxt=()=>{const f=S.form,gm=S.cur&&S.cur.genderMode,gs=S.gpk&&S.gpk.sel.some(k=>k.startsWith("g:")),g=f.gg??(gm==="mixed"?"":gm);return esc(`${f.st||""}~${f.et||""} · ${POS[f.pos]||"포or백"}${gm&&gs?` · ${g==="m"?"남":g==="f"?"여":"성별 미정"}`:""}`)};
+const gsvTxt=()=>{const f=S.form;return esc(`${f.st||""}~${f.et||""} · ${POS[f.pos]||"포or백"}`)};
+// 혼성 클럽 참석자 추가: 고른 사람마다 남·여(1107-40). p.gg[k]=고른 값, it.g=저장된 값(회원 명단·지난번 게스트)
+const gpGen=(p,k)=>{const it=p.items.find(x=>x.k===k)||{};return (p.gg||{})[k]??it.g??""};
+const gpLock=k=>{const m=S.mem.find(x=>mkey(x)===k);return !!(m&&m.gender&&!can("members"))};
+function gpSelList(p){if(!S.cur||S.cur.genderMode!=="mixed"||!p.sel.length)return"";const L=p.sel.map(k=>{const it=p.items.find(x=>x.k===k)||{n:k.replace(/^g:/,"")},g=gpGen(p,k),gst=k.startsWith("g:"),lk=gpLock(k);
+  const lab=gst?(it.grp==="새 게스트"||!it.g&&!it.sub?"새 게스트":"게스트"+(it.g?" · 지난번":"")):"회원";
+  return `<div class="li gpr" id="gpr_${esc(k).replace(/[^\w가-힣]/g,"_")}"><span class="nm">${esc(it.n)} <small>${lab}</small>${g?"":'<small class="gsq">성별?</small>'}</span><span class="gsg${g?"":" need"}${lk?" lk":""}">${[["m","남"],["f","여"]].map(([v,t])=>lk&&g!==v?"":`<span class="${g===v?"on":""}"${lk?"":` data-a="gpG" data-id="${esc(k)}" data-v="${v}"`}>${t}</span>`).join("")}</span></div>`}).join("");
+ const c={m:0,f:0,x:0};p.sel.forEach(k=>{const g=gpGen(p,k);c[g==="m"?"m":g==="f"?"f":"x"]++});
+ return `<div class="list gpsl"><div class="gph"><b>고른 사람 ${p.sel.length}</b><span class="sub">남 ${c.m} · 여 ${c.f}${c.x?` · <b class="gsq">미정 ${c.x}</b>`:""}</span></div>${L}</div>`}
 function pkrGrid(p,w){const q=String(p.q||"").replace(/\s/g,""),on=x=>p.sel.includes(x.k),its=p.items.filter(x=>q?nmMatch(p.q,x.n):x.hid?on(x):x.lim?(p.more||on(x)):true),
  add=w==="g"&&q&&!p.items.some(x=>String(x.n).replace(/\s/g,"")===q)?`<button class="pkadd" data-a="gAddQ">+ '${esc(String(p.q).trim())}' 새 게스트로 추가</button>`:"";
  if(!its.length)return add||`<div class="sub center" style="padding:18px 0">${q?"찾는 이름이 없어요":"고를 사람이 없어요 · 이름으로 찾아보세요"}</div>`;const gs=[...new Set(its.map(x=>x.grp||""))];
@@ -1248,9 +1256,9 @@ ${S.cur.parkOn?`주차권<div class="seg" data-k="pkn"><div data-v="1" class="${
 <div class="bar"><button data-a="saveAttend" data-s="in">참석 저장</button><button class="ghost" data-a="saveAttend" data-s="out">불참</button></div>`,
 guest:()=>{const p=S.gpk||(A.gpkInit(),S.gpk),n=p.sel.length;return `<div class="cmp"><button class="link bk" data-a="toClub"><span class="ar">←</span> 뒤로</button><h1>참석자 추가</h1><div class="kcb"><button class="ghost" data-a="kcPick">카톡 캡처로 추가</button><span class="qm" data-a="help" data-h="kcap">?</span></div><input type="file" id="kcimg" accept="image/*" multiple style="display:none">
 <input id="gpq" class="pkq" maxlength="20" placeholder="이름 찾기 또는 새 게스트" value="${esc(p.q)}" autocomplete="off"><div id="gpgrid">${p.items.length?pkrGrid(p,"g"):'<div class="sub" style="padding:8px 2px">모든 회원이 이미 참석으로 표시돼 있어요</div>'}</div>${p.gl?"":'<div class="pkgl">이 클럽에 왔던 게스트</div><div class="spin pksp"></div>'}
-<div class="acc gsa" data-acc="gs" style="margin-top:16px"><div class="acch" data-a="accTog" data-v="gs"><span class="acct"><b>시간 · 포지션</b><small>고른 사람 모두</small></span><span class="accs" id="gsv">${gsvTxt()}</span><span class="accv">${S.form.acc_gs?"▴":"▾"}</span></div>${S.form.acc_gs?`<div class="accb">
+${gpSelList(p)}<div class="acc gsa" data-acc="gs" style="margin-top:16px"><div class="acch" data-a="accTog" data-v="gs"><span class="acct"><b>시간 · 포지션</b><small>고른 사람 모두</small></span><span class="accs" id="gsv">${gsvTxt()}</span><span class="accv">${S.form.acc_gs?"▴":"▾"}</span></div>${S.form.acc_gs?`<div class="accb">
 <div class="dgl" style="margin-top:0">시간</div><div class="row" style="gap:8px"><input id="st" type="time" value="${S.form.st}" style="margin:0"><span class="sub">~</span><input id="et" type="time" value="${S.form.et}" style="margin:0"></div>
-${S.cur.genderMode&&p.sel.some(k=>k.startsWith("g:"))?`<div class="dgl">게스트 성별</div><div class="seg" data-k="gg">${[["m","남"],["f","여"]].map(([v,t])=>`<div data-v="${v}" class="${(S.form.gg??(S.cur.genderMode==="mixed"?"":S.cur.genderMode))===v?"on":""}">${t}</div>`).join("")}</div>`:""}<div class="dgl">포지션</div><div class="seg" data-k="pos">${Object.entries(POS).map(([v,t])=>`<div data-v="${v}" class="${S.form.pos===v?"on":""}">${t}</div>`).join("")}</div></div>`:""}</div>
+<div class="dgl">포지션</div><div class="seg" data-k="pos">${Object.entries(POS).map(([v,t])=>`<div data-v="${v}" class="${S.form.pos===v?"on":""}">${t}</div>`).join("")}</div></div>`:""}</div>
 ${S.cur.parkOn?`<div class="qtg tap" data-a="gpkPk" style="margin-top:14px;border-bottom:0"><div><b>주차권 필요</b><small>고른 회원을 지금 순서로 주차권 대기 줄에 넣어요</small></div><i class="${S.form.gpk==="1"?"on":""}"></i></div>`:""}<div class="bar"><button data-a="addGuest"${n?"":" disabled"}>${n?`${n}명 참석 추가`:"사람을 골라 주세요"}</button></div></div>`},
 kcap:()=>{const K=S.kc,bk='<button class="link bk" data-a="kcBack"><span class="ar">←</span> 뒤로</button>';if(!K)return bk;
  if(K.busy)return `<div class="cmp">${bk}<h1>카톡 캡처 확인</h1><div class="card center" style="padding:28px 16px"><div class="spin" style="margin:0 auto 12px"></div><b>AI가 캡처 ${K.n}장을 읽는 중이에요</b><div class="sub">10~20초 걸려요</div></div></div>`;
@@ -1991,6 +1999,7 @@ psAdd(){S.pkr={t:"사람 추가",items:pkItems(psKeys()),sel:[],q:"",go:"psPicke
 psPicked(sel){const d=S.dr;d.ps=d.ps||{};sel.forEach(k=>{if(!d.ps[k])d.ps[k]={r:{},n:0}});S.pkr=null;S.form.acc_ps=true;S.still=1;render();S.still=0;showIn('[data-acc="ps"]')},
 ppAdd(){S.pkr={t:"페어 추가",items:pkItems([]),sel:[],q:"",max:2,go:"ppPicked"};S.still=1;render();S.still=0},
 ppPicked(sel){const d=S.dr,[a,b]=sel,pm=pairMax(d,a,b);if(!pm.both.length){S.pkr.sel=[];keepR();return pop(`${nmOf(a)} · ${nmOf(b)}: 둘이 같이 칠 수 있는 회차가 없어요. 참석 시간이나 출전 설정을 확인해 주세요.`)}d.pairs=d.pairs||[];if(d.pairs.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a))){S.pkr.sel=[];keepR();return pop(`${nmOf(a)} · ${nmOf(b)}: 이미 있는 페어예요.`)}d.pairs.push([a,b]);S.pkr=null;S.form.acc_pp=true;S.still=1;render();S.still=0;showIn('[data-acc="pp"]')},
+gpG(el){const p=S.gpk,k=el.dataset.id;if(!p||!k||gpLock(k))return;p.gg=p.gg||{};p.gg[k]=gpGen(p,k)===el.dataset.v?"":el.dataset.v;keepR()},
 pkTap(el){const p=el.dataset.v==="g"?S.gpk:S.pkr;if(!p)return;const k=el.dataset.id,i=p.sel.indexOf(k);if(i>=0)p.sel.splice(i,1);else p.sel.push(k);if(p.max===2&&p.sel.length===2)return A[p.go](p.sel.slice());keepR()},
 pkOk(){const p=S.pkr;if(p&&p.sel.length)A[p.go](p.sel.slice())},
 pkX(){S.pkr=null;S.still=1;render();S.still=0},
@@ -2006,14 +2015,14 @@ async confirm(){const c=S.cur,d=S.dr.date||ymd(nextMeeting(c).date);try{await se
   if(c.parkOn&&can("park")&&parkOpen(d)){try{await cpFresh(c,d,"park")}catch(e){}const K=pkState(d);if(K.Q.length&&K.left&&await ask(`주차권도 지금 응답 빠른 순으로 나눠 줄까요?\n필요 ${K.Q.length}명 · 남은 ${K.left}장${K.Q.length>K.left?` · ${K.Q.length-K.left}명 부족`:""}`,"자동 나눠 주기","나중에")){S.cph={k:"park",dk:d,x:parkExp(d,eff(c).start,eff(c).end),img:{}};cpNeed();const on={};K.Q.forEach(a=>{on[a.uid]=1});S.cph.dist={on};await A.pzGo()}}}catch(e){pop("확정하지 못했습니다. Firestore 규칙이 게시되었는지 확인해 주세요.")}},
 toGuest(){S.form={...S.form,pos:"either",st:eff(S.cur).start,et:eff(S.cur).end,acc_gs:false};S.gpk=null;A.gpkInit();go("guest");A.gpLoad()},
 async gpLoad(){const c=S.cur,td=ymd(new Date());let L;try{L=guestRecent(await syncQ(`${S.user.uid}_cp_${c.id}`,"sessionParticipants",[["clubId","==",c.id]]),td)}catch(e){L=[]}
- S.gl={cid:c.id,L};if(S.screen!=="guest"||S.cur!==c||!S.gpk)return;const o=S.gpk;A.gpkInit();const p=S.gpk;p.sel=o.sel;p.q=o.q;p.more=o.more;o.items.filter(x=>x.grp==="새 게스트"&&!p.items.some(y=>y.k===x.k)).forEach(x=>p.items.push(x));keepR()},
+ S.gl={cid:c.id,L};if(S.screen!=="guest"||S.cur!==c||!S.gpk)return;const o=S.gpk;A.gpkInit();const p=S.gpk;p.sel=o.sel;p.q=o.q;p.more=o.more;p.gg=o.gg||{};o.items.filter(x=>x.grp==="새 게스트"&&!p.items.some(y=>y.k===x.k)).forEach(x=>p.items.push(x));keepR()},
 gpMore(){const p=S.gpk;if(!p)return;p.more=!p.more;keepR();if(p.more)showIn("#pkgx")},
 gpkInit(){const ins=new Set(S.parts.filter(p=>p.status==="in").map(p=>key(p))),st=k=>{const p=S.parts.find(q=>key(q)===k);return p?(p.status==="out"?"불참":""):"미응답"};
- const mem=S.mem.filter(m=>!ins.has(mkey(m))).map(m=>({k:mkey(m),n:m.displayName||"",sub:st(mkey(m)),grp:"회원"})).sort((a,b)=>koCmp(a.n,b.n));
+ const mem=S.mem.filter(m=>!ins.has(mkey(m))).map(m=>({k:mkey(m),n:m.displayName||"",sub:st(mkey(m)),grp:"회원",g:m.gender||""})).sort((a,b)=>koCmp(a.n,b.n));
  const G="이 클럽에 왔던 게스트",td=ymd(new Date()),ok=S.gl&&S.gl.cid===S.cur.id,mn=new Set(S.mem.map(m=>m.displayName)),use=n=>n&&!mn.has(n)&&!ins.has("g:"+n),seen=new Set();let v=0;
- const gs=(ok?S.gl.L:[]).filter(x=>use(x.n)).map(x=>{seen.add(x.n);const it={k:"g:"+x.n,n:x.n,sub:agoLab(x.last,td),grp:G};if(dayDiff(x.last,td)>90)it.hid=1;else if(v++>=6)it.lim=1;return it});
+ const gs=(ok?S.gl.L:[]).filter(x=>use(x.n)).map(x=>{seen.add(x.n);const it={k:"g:"+x.n,n:x.n,sub:agoLab(x.last,td),grp:G,g:x.g||""};if(dayDiff(x.last,td)>90)it.hid=1;else if(v++>=6)it.lim=1;return it});
  [...new Set(S.cur.gOk||[])].filter(n=>use(n)&&!seen.has(n)).sort(koCmp).forEach(n=>gs.push({k:"g:"+n,n,grp:G,hid:1}));
- S.gpk={items:[...mem,...gs],sel:[],q:"",more:0,gl:ok}},
+ S.gpk={items:[...mem,...gs],sel:[],q:"",more:0,gl:ok,gg:{}}},
 async gAddQ(){const p=S.gpk,n=String((p&&p.q)||"").trim().slice(0,20);if(!n)return pop("게스트 이름을 입력해 주세요.");const m=S.mem.find(x=>x.displayName===n);
  if(m){if(S.parts.some(q=>q.status==="in"&&key(q)===mkey(m)))return pop(`'${n}' 회원은 이미 참석이에요.`);if(await ask(`'${n}' 회원으로 추가할까요?`,"회원으로 추가","다른 사람(게스트)")){if(!p.sel.includes(mkey(m)))p.sel.push(mkey(m));p.q="";const el=$("#gpq");if(el)el.value="";return keepR()}const r=await splitName(m,n);if(!r)return;return A.gAddName(r)}
  A.gAddName(n)},
@@ -2072,11 +2081,16 @@ async kcGo(){const K=S.kc,c=S.cur,d=K.d;if(!K||K.busy)return;const u=K.rows.filt
  if(ch){const ks=Object.keys(km);ks.slice(0,Math.max(0,ks.length-300)).forEach(x=>delete km[x]);updateDoc(doc(db,"clubs",c.id),{kmap:km}).then(()=>{c.kmap=km}).catch(()=>{})}
  S.kc=null;S.kcw=null;S.gpk=null;A.toClub();toast(n?`${n}명 반영했어요`:"페어 요청을 반영했어요")},
 async addGuest(){const p=S.gpk;if(!p||!p.sel.length)return pop("참석할 사람을 골라 주세요.");const c=S.cur,d=ymd(nextMeeting(c).date),st=$("#st")?$("#st").value:S.form.st,et=$("#et")?$("#et").value:S.form.et;if(!st||!et||st>=et){S.form.acc_gs=true;keepR();showIn('[data-acc="gs"]');return pop("시간을 확인해 주세요.")}
-  const gsel=S.form.gg??(S.cur.genderMode==="mixed"?"":S.cur.genderMode||""),b=writeBatch(db);
+  const mx=c.genderMode==="mixed",miss=mx?p.sel.filter(k=>!gpGen(p,k)):[];
+  if(miss.length&&!await ask(`성별을 안 정한 사람이 ${miss.length}명 있어요\n(${miss.slice(0,3).map(k=>(p.items.find(x=>x.k===k)||{n:k.slice(2)}).n).join(", ")}${miss.length>3?" 외":""})\n\n혼복·같은 성별 대진에 맞춰지지 않아요.`,"그냥 추가","성별 고르기")){const el=document.getElementById("gpr_"+miss[0].replace(/[^\w가-힣]/g,"_"));if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
+  const gsel=mx?"":(c.genderMode||""),b=writeBatch(db),gup=[];
   p.sel.forEach((k,i)=>{const m=S.mem.find(x=>mkey(x)===k),base={clubId:c.id,date:d,status:"in",start:st,end:et,position:m&&S.form.pos==="either"?(m.defaultPosition||"either"):S.form.pos,noPlay:false,responseSource:"admin",updatedAt:serverTimestamp()};
    if(m)b.set(doc(db,"sessionParticipants",`${c.id}_${d}_${mid(m)}`),{...base,...(m.uid?{uid:m.uid,name:m.displayName,guest:false,...(c.parkOn&&S.form.gpk==="1"?{park:true,parkAt:Date.now()+i}:{})}:{uid:null,mk:"o:"+m.oid,name:m.displayName,guest:false})});
-   else b.set(doc(db,"sessionParticipants",`${c.id}_${d}_g${Date.now().toString(36)}${i}`),{...base,uid:null,name:k.slice(2),guest:true,gender:gsel||""})});
-  try{await b.commit();S.gpk=null;A.toClub()}catch(e){pop("추가하지 못했습니다.")}},
+   else b.set(doc(db,"sessionParticipants",`${c.id}_${d}_g${Date.now().toString(36)}${i}`),{...base,uid:null,name:k.slice(2),guest:true,gender:mx?gpGen(p,k):gsel||""});
+   if(m&&mx){const g=(p.gg||{})[k];if(g&&g!==(m.gender||"")&&(can("members")||!m.gender))gup.push([m,g])}});
+  try{await b.commit()}catch(e){return pop("추가하지 못했습니다.")}
+  for(const [m,g] of gup){try{await updateDoc(doc(db,"clubMembers",`${c.id}_${mid(m)}`),{gender:g});m.gender=g}catch(e){console.warn("gender",e)}}
+  S.gpk=null;A.toClub()},
 async approve(el){const a=S.apps.find(x=>x.uid===el.dataset.id),c=S.cur;
   try{await setDoc(doc(db,"clubMembers",`${c.id}_${a.uid}`),{clubId:c.id,uid:a.uid,displayName:a.displayName,photoURL:"",role:"member",status:"active",defaultPosition:"either",tierId:null,joinedAt:serverTimestamp()});
   await updateDoc(doc(db,"clubApplications",`${c.id}_${a.uid}`),{status:"approved"});load()}catch(e){pop("승인하지 못했습니다.")}},

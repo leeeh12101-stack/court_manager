@@ -485,3 +485,9 @@ details.sd.sgr[open]>summary{margin-bottom:0}
 .kcmore{background:none!important;box-shadow:none!important;color:var(--sub)}
 .kcad{display:flex;gap:8px;align-items:center}.kcad input{margin:0;flex:1;min-width:0}.kcad button{margin:0;width:auto;white-space:nowrap;padding:11px 14px}
 .kcl .li.kcx{flex-wrap:wrap;row-gap:2px}.kcx .kcd{flex-basis:100%;justify-content:space-between;margin:0 0 4px}
+
+/* 혼성 클럽 참석자 추가: 고른 사람마다 남·여(1107-40) */
+.gpsl{margin-top:14px}.gph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px}.gph b{font-size:14px}
+.gpsl .li.gpr{min-height:46px}.gpr .nm small{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:4px}.gsq{color:#C26A00!important;font-weight:600!important}
+.gsg{display:flex;gap:6px;flex:none}.gsg span{min-width:46px;text-align:center;padding:6px 0;border-radius:10px;border:1px solid #DCE3DE;background:#fff;font-weight:600;font-size:14px;color:var(--main);cursor:pointer;user-select:none}
+.gsg span.on{background:var(--main);border-color:var(--main);color:#fff}.gsg.need span{border-color:#E8B26A}.gsg.lk span.on{background:#E9EEEB;border-color:#E9EEEB;color:var(--main);cursor:default}
