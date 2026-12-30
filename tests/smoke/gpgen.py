@@ -25,6 +25,18 @@ with sync_playwright() as p:
     if o["u3"] != "f": bad.append(f"비어 있던 회원 성별이 명단에 저장 안 됨: {o}")
     if o["oa1"]: bad.append(f"안 고른 회원 성별이 바뀌었어요: {o}")
     if o["n"] < 4: bad.append(f"4명 참석 저장 안 됨: {o}")
+    # 참석 수정 창에서 성별 바꾸기(1107-41): 성별 없던 회원 → 명단 저장, 게스트 → 참석 기록
+    pg.evaluate("()=>{__cm.S.cur.genderMode='mixed';__cm.render()}"); idle(pg)
+    pg.get_by_text("참석 7명").click(); idle(pg)
+    if pg.locator(".pill.gsqp").count() < 1: bad.append("참석 명단에 '성별?' 표시가 없어요")
+    for nm, v in (("최지현", "m"), ("공슬기", "f")):
+        pg.evaluate("(n)=>{const p=__cm.S.parts.find(x=>x.name===n);__cm.A().peopen({dataset:{id:p._id}})}", nm); idle(pg)
+        pg.locator(f".sh [data-a=peG][data-v={v}]").click(); idle(pg)
+        pg.locator(".sh [data-a=peSave]").click(); idle(pg, 400)
+    o = pg.evaluate("""()=>({m:(Object.values(__DB.clubMembers).find(m=>m.oid==='oa1')||{}).gender,g:(Object.values(__DB.sessionParticipants).find(x=>x.name==='공슬기')||{}).gender})""")
+    if o["m"] != "m": bad.append(f"참석 수정 창: 회원 성별이 명단에 저장 안 됨: {o}")
+    if o["g"] != "f": bad.append(f"참석 수정 창: 게스트 성별 저장 안 됨: {o}")
+    pg.screenshot(path="tests/out/gpgen.png")
     b.close()
 srv.shutdown(); out = errs + bad
 print("\n".join(out) if out else "✅ 참석자 추가 성별 점검 통과"); sys.exit(1 if out else 0)

@@ -491,3 +491,8 @@ details.sd.sgr[open]>summary{margin-bottom:0}
 .gpsl .li.gpr{min-height:46px}.gpr .nm small{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:4px}.gsq{color:#C26A00!important;font-weight:600!important}
 .gsg{display:flex;gap:6px;flex:none}.gsg span{min-width:46px;text-align:center;padding:6px 0;border-radius:10px;border:1px solid #DCE3DE;background:#fff;font-weight:600;font-size:14px;color:var(--main);cursor:pointer;user-select:none}
 .gsg span.on{background:var(--main);border-color:var(--main);color:#fff}.gsg.need span{border-color:#E8B26A}.gsg.lk span.on{background:#E9EEEB;border-color:#E9EEEB;color:var(--main);cursor:default}
+
+/* 참석 수정 창 성별(1107-41) */
+.pill.gsqp{background:#FFF1DE!important;color:#C26A00!important;font-weight:600}
+.tgrid.gneed span{box-shadow:inset 0 0 0 1px #E8B26A}.tgrid.glk span:not(.on){opacity:.35}.tgrid.glk span{cursor:default}
+.attl .li .nm{display:flex;align-items:center;gap:6px}.attl .nm .nt{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}.attl .li .tm:empty{display:none}.attl .nm .pill{margin-left:0;flex:none}
