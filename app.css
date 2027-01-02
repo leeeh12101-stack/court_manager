@@ -75,7 +75,7 @@ input:focus,textarea:focus{border-color:var(--pt)}
 .spin{width:44px;height:44px;border:4px solid var(--tint);border-top-color:var(--main);border-radius:50%;margin:0 auto 16px;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .tabs{display:flex;gap:5px;padding:2px 0 8px}.tabs span{flex:1 1 auto;text-align:center;white-space:nowrap;padding:6px 3px;font-size:13px;border-radius:99px;background:#fff;box-shadow:var(--sh);font-size:13px;cursor:pointer}.tabs .on{background:var(--main);color:#fff}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgrid span{text-align:center;padding:8px 4px;border-radius:12px;background:var(--bg);color:var(--sub);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgrid .on{background:var(--main);color:#fff}.tgrid .lk{background:var(--tint);color:var(--main);cursor:default}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r2 label{font-size:12px;color:var(--sub)}.cmp .r2 input{margin:2px 0 8px;padding:7px 9px;font-size:14px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.r2 label{font-size:12px;color:var(--sub)}.cmp .r2 input{margin:2px 0 8px;padding:7px 9px;font-size:14px}
 .cmp .seg.xs{margin:0}.cmp .seg.xs div{padding:6px 4px;font-size:13px}.dz{background:#FFF3F0;box-shadow:none;border:1px solid #F3C9C0}
 .seg.hl .on{background:var(--main);color:#fff;box-shadow:none}
 .sh .r2 input{margin:2px 0 8px;padding:7px 9px;font-size:14px}
@@ -496,3 +496,9 @@ details.sd.sgr[open]>summary{margin-bottom:0}
 .pill.gsqp{background:#FFF1DE!important;color:#C26A00!important;font-weight:600}
 .tgrid.gneed span{box-shadow:inset 0 0 0 1px #E8B26A}.tgrid.glk span:not(.on){opacity:.35}.tgrid.glk span{cursor:default}
 .attl .li .nm{display:flex;align-items:center;gap:6px}.attl .nm .nt{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}.attl .li .tm:empty{display:none}.attl .nm .pill{margin-left:0;flex:none}
+/* 0102-1: 성별 칩 3칸, 대진 줄의 경기 종류, 아이폰 날짜·시간 칸 넘침 */
+.dcg2.t3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gr.k .ct{width:32px;margin-right:3px;flex:none;white-space:nowrap}.gr.k .gk{width:25px;margin-right:6px;flex:none;font-size:11px;font-weight:600;color:#6F7F4F;white-space:nowrap}.gr.k .vs{margin:0 10px 0 4px}
+.r2>*,.gt>*{min-width:0}
+input[type=date],input[type=time]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:40px}input::-webkit-date-and-time-value{min-height:1.3em;text-align:left}}
